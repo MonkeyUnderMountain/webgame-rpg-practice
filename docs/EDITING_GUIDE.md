@@ -77,7 +77,7 @@
 | --- | --- | --- |
 | `wall-tile.png` | 无缝石砖墙循环块 | 同时用于核心墙面（`y=0..291`）、左右延展墙面与上方延展带 |
 | `plinth-stones.png` | 10px 凿石踢脚条石 | 贴在 `y=292..301`，衔接冷灰石墙与暖灰地面 |
-| `floor-pavers.png` | 8 块 `32×32` 世界 UV 石砖纹理 | 按 `FLOOR_PAL` 8 阶灰岩色阶投影到地面与左/右/下连续透视延展带 |
+| `floor-pavers.png` | 8 块 `32×32` 世界 UV 石砖纹理 | 按 `FLOOR_PAL` 8 阶灰岩色阶投影到地面与左/右/下连续透视延展带（`side-left` / `side-right` 自动叠加 `props/floor-shade.png` 边缘冷影以消除 21:9 亮度分界） |
 
 调整方式：
 - **微调材质/石纹**：直接用 Aseprite 打开上述三张 1× PNG 修改并保存，再跑 `npm.cmd run art:repave`。

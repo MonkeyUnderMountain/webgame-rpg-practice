@@ -13,9 +13,11 @@ local rgba  = app.pixelColor.rgba
 local rgbaR = app.pixelColor.rgbaR
 local rgbaG = app.pixelColor.rgbaG
 local rgbaB = app.pixelColor.rgbaB
+local rgbaA = app.pixelColor.rgbaA
 
 local roomDir = "artwork/study/room/"
 local tileDir = roomDir .. "tiles/"
+local propDir = roomDir .. "props/"
 
 -- 房间 16 色石材调色板：0–7 冷灰蓝墙/踢脚，8–15 暖灰岩水平地砖
 local WALL_PAL = {
@@ -90,10 +92,24 @@ local function nearestFloorIndex(px)
   return best
 end
 
--- 读取 1× 源 Tile
-local wallImg   = loadRgbImage(tileDir .. "wall-tile.png")
-local plinthImg = loadRgbImage(tileDir .. "plinth-stones.png")
-local paverImg  = loadRgbImage(tileDir .. "floor-pavers.png")
+-- 读取 1× 源 Tile 与地面冷阴影（用于左右延展带边缘亮度衔接）
+local wallImg       = loadRgbImage(tileDir .. "wall-tile.png")
+local plinthImg     = loadRgbImage(tileDir .. "plinth-stones.png")
+local paverImg      = loadRgbImage(tileDir .. "floor-pavers.png")
+local floorShadeImg = loadRgbImage(propDir .. "floor-shade.png")
+local FLOOR_SHADE_Y = 301
+
+local function blendOver(dst, src)
+  local a = rgbaA(src)
+  if a == 0 then return dst end
+  local inv = 255 - a
+  return rgba(
+    math.floor((rgbaR(src) * a + rgbaR(dst) * inv + 127) / 255),
+    math.floor((rgbaG(src) * a + rgbaG(dst) * inv + 127) / 255),
+    math.floor((rgbaB(src) * a + rgbaB(dst) * inv + 127) / 255),
+    255
+  )
+end
 
 local wallW, wallH     = wallImg.width, wallImg.height
 local plinthW, plinthH = plinthImg.width, plinthImg.height
@@ -119,12 +135,19 @@ local function getRowF(wy)
   return (Z_AT_WALL - z) / ROW_PITCH_Z
 end
 
-local function renderRegion(xStart, yStart, w, h)
+local function renderRegion(xStart, yStart, w, h, shadeEdgeX)
   local img = Image(w, h, ColorMode.RGB)
   img:clear(rgba(13, 17, 27, 255))
 
   for ly = 0, h - 1 do
     local wy = yStart + ly
+    local shadePx = nil
+    if shadeEdgeX ~= nil then
+      local syShade = wy - FLOOR_SHADE_Y
+      if syShade >= 0 and syShade < floorShadeImg.height then
+        shadePx = floorShadeImg:getPixel(shadeEdgeX, syShade)
+      end
+    end
     if wy < yPlinthTop then
       -- 1) 石砖墙：无缝循环 wall-tile.png，临近踢脚上方 4px 做轻微阴影压暗
       local sy = wy % wallH
@@ -179,8 +202,9 @@ local function renderRegion(xStart, yStart, w, h)
         local isVertGroove = (colIdx ~= prevColIdx)
         prevColIdx = colIdx
 
+        local outPx
         if isHorizGroove or isVertGroove then
-          img:drawPixel(lx, ly, FLOOR_PAL[1])
+          outPx = FLOOR_PAL[1]
         else
           local colFrac = xWorld - colIdx
           local tile = hash2(colIdx + 500, rowIdx + 500, 19) % texCount
@@ -196,8 +220,10 @@ local function renderRegion(xStart, yStart, w, h)
             idx = idx - 1
           end
 
-          img:drawPixel(lx, ly, FLOOR_PAL[clamp(idx, 2, #FLOOR_PAL)])
+          outPx = FLOOR_PAL[clamp(idx, 2, #FLOOR_PAL)]
         end
+        if shadePx then outPx = blendOver(outPx, shadePx) end
+        img:drawPixel(lx, ly, outPx)
       end
     end
   end
@@ -220,10 +246,10 @@ local function saveWithPalette(img, path)
   spr:close()
 end
 
--- 生成核心 640×360 底图与三张连续透视延展图
-saveWithPalette(renderRegion(0,    0,   640, 360), roomDir .. "room-base.png")
-saveWithPalette(renderRegion(-320, 0,   320, 360), tileDir .. "side-left.png")
-saveWithPalette(renderRegion(640,  0,   320, 360), tileDir .. "side-right.png")
-saveWithPalette(renderRegion(0,    360, 640, 420), tileDir .. "floor-bottom-tile.png")
+-- 生成核心 640×360 底图与三张连续透视延展图（左右延展带地面同步叠加 floor-shade 边缘冷影，消除 21:9 明暗接缝）
+saveWithPalette(renderRegion(0,    0,   640, 360, nil),                     roomDir .. "room-base.png")
+saveWithPalette(renderRegion(-320, 0,   320, 360, 0),                       tileDir .. "side-left.png")
+saveWithPalette(renderRegion(640,  0,   320, 360, floorShadeImg.width - 1), tileDir .. "side-right.png")
+saveWithPalette(renderRegion(0,    360, 640, 420, nil),                     tileDir .. "floor-bottom-tile.png")
 
 print("[study] Repaved room-base.png and continuous perspective extension tiles.")

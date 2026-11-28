@@ -402,11 +402,11 @@ footer small a { text-decoration: underline; text-underline-offset: 0.18em; }
   filter: drop-shadow(0 calc(2 * var(--px)) 0 rgb(4 7 12 / 78%));
 }
 
-/* 青蓝像素关闭按钮（11×11 双态精灵图：左常态，右悬停态；按下下移 1 逻辑像素） */
+/* 青蓝像素关闭按钮（11×11 双态精灵图：左常态，右悬停态；按下下移 1 逻辑像素；左侧避让细滚动条轨道） */
 .panel-close {
   position: absolute;
-  top: var(--px);
-  right: var(--px);
+  top: calc(2 * var(--px));
+  right: calc(14px + var(--px));
   z-index: 2;
   width: calc(11 * var(--px));
   height: calc(11 * var(--px));
@@ -424,6 +424,14 @@ footer small a { text-decoration: underline; text-underline-offset: 0.18em; }
 .panel-close:hover,
 .panel-close:focus-visible { background-position: 100% 0; outline: none; }
 .panel-close:active { transform: translateY(var(--px)); }
+/* 触屏或移动端扩大关闭按钮隐形热区至约 40×40px，右侧留出滚动条轨道，保持 11×11 像素视觉不变 */
+@media (max-width: 760px), (pointer: coarse) {
+  .panel-close::before {
+    content: '';
+    position: absolute;
+    inset: -8px -6px -10px -12px;
+  }
+}
 
 /* 弹窗内部滚动内容区（border 已含 3 逻辑像素内边距，这里再补少量留白） */
 .panel-body {
@@ -438,14 +446,14 @@ footer small a { text-decoration: underline; text-underline-offset: 0.18em; }
 
 /* 弹窗眉头小标（VT323）与像素主标题（Pixelify Sans） */
 .panel-kicker {
-  margin: 0 calc(14 * var(--px)) calc(2 * var(--px)) 0;
+  margin: 0 calc(14 * var(--px) + 12px) calc(2 * var(--px)) 0;
   color: var(--panel-accent);
   font: 400 1.15rem/1.2 var(--font-body);
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 .panel-body h2 {
-  margin: 0 calc(14 * var(--px)) calc(5 * var(--px)) 0;
+  margin: 0 calc(14 * var(--px) + 12px) calc(5 * var(--px)) 0;
   padding-bottom: calc(3 * var(--px));
   border-bottom: var(--px) solid var(--panel-divider);
   color: #f0f6fa;
@@ -557,6 +565,11 @@ footer small a { text-decoration: underline; text-underline-offset: 0.18em; }
   footer p { justify-content: flex-start; }
   #music-toggle { min-height: 36px; }
   .hotspot-label { font-size: 0.85rem; }
+  .hotspot-label.label-edge-left { left: 0; transform: translate(0, var(--px)); }
+  .hotspot-label.label-edge-right { left: auto; right: 0; transform: translate(0, var(--px)); }
+  .hotspot-wrap:is(:hover, :focus-within, .is-active) .hotspot-label:is(.label-edge-left, .label-edge-right) {
+    transform: translate(0, 0);
+  }
   noscript p { width: calc(100% - 32px); }
 
   .panel { width: min(var(--panel-width), calc(100vw - 16px)); max-height: 88dvh; }

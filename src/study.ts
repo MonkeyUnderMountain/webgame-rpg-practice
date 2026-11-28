@@ -338,6 +338,9 @@ export function mountStudy(
 
     const caption = document.createElement('span');
     caption.className = 'hotspot-label';
+    const centerX = spot.xPercent + spot.widthPercent / 2;
+    if (centerX < 15) caption.classList.add('label-edge-left');
+    else if (centerX > 85) caption.classList.add('label-edge-right');
     caption.textContent = spot.label;
 
     hotspot.addEventListener('focus', () => {
