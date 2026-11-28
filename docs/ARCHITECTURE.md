@@ -13,6 +13,7 @@ artwork/study/room/study-master.aseprite (640×360, 4 帧循环时间轴)
   ├─ npm.cmd run art:export (scripts/export-study.mjs -> export-study.lua)
   │
   ├──► public/art/study/study.png        (3× 导出：1920×1080 书房底图)
+  ├──► public/art/study/preview.png      (3× 导出：1920×1080 含全部可见家具与光影的完整合成预览图，用于 og:image)
   ├──► public/art/study/hotspots.png     (1× 导出：640×360 六栏目颜色掩膜)
   ├──► public/art/study/props/*.png      (3× 导出：自动裁剪透明边的静态与多帧精灵图)
   ├──► public/art/study/tiles/*.png      (3× 导出：四周无缝扩屏延展图)

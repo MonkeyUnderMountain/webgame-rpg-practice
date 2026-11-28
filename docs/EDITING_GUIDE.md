@@ -49,6 +49,7 @@
    ```
    导出脚本 [`scripts/export-study.lua`](../scripts/export-study.lua) 会：
    - 将 `00_room_base` 按 `3×` 导出为 `study.png`（`1920×1080`）；
+   - 将全部可见家具、光影、便签与第 1 帧动画合成并按 `3×` 导出为 `preview.png`（`1920×1080`，自动隐藏 `99_hotspot_mask` 与 `_ref_*` 参考层，供 `og:image` 与美术对比）；
    - 将 `99_hotspot_mask` 按原尺寸导出为 `hotspots.png`，并计算六栏目包围盒；
    - 裁剪每个非空零件的透明边，按 `3×` 导出单张 PNG 或多帧横向精灵图到 `public/art/study/props/`；
    - 将 `artwork/study/room/tiles/` 中的四周延展图按 `3×` 导出到 `public/art/study/tiles/`；

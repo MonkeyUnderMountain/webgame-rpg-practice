@@ -341,6 +341,32 @@ local background = scaleImageNearest(baseImg1x, room.exportScale)
 background:saveAs(room.outDir .. "study.png")
 print(string.format("[%s] Exported study.png (%dx%d)", roomId, background.width, background.height))
 
+-- 1b. 导出完整合成预览图 -> <outDir>preview.png (1920×1080，含全部可见家具、光影、便签与第 1 帧动画，供 og:image 与美术对比)
+local savedVis = {}
+local function hideNonRenderLayers(layers)
+  for _, layer in ipairs(layers) do
+    if layer.name == "99_hotspot_mask" or layer.name:sub(1, 5) == "_ref_" then
+      savedVis[layer] = layer.isVisible
+      layer.isVisible = false
+    elseif layer.name == "00_room_base" then
+      savedVis[layer] = layer.isVisible
+      layer.isVisible = true
+    elseif layer.isGroup then
+      hideNonRenderLayers(layer.layers)
+    end
+  end
+end
+hideNonRenderLayers(spr.layers)
+local preview1x = Image(baseW, baseH, ColorMode.RGB)
+preview1x:clear(rgba(13, 17, 27, 255))
+preview1x:drawSprite(spr, 1)
+for layer, vis in pairs(savedVis) do
+  layer.isVisible = vis
+end
+local preview = scaleImageNearest(preview1x, room.exportScale)
+preview:saveAs(room.outDir .. "preview.png")
+print(string.format("[%s] Exported preview.png (%dx%d)", roomId, preview.width, preview.height))
+
 -- 2. 导出 99_hotspot_mask -> <outDir>hotspots.png (1×)
 --    只写入实际在掩膜层中有像素的栏目，尚未分配对象的栏目不会产生虚假坐标。
 local exportedSections = {}
