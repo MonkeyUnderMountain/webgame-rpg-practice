@@ -2,25 +2,22 @@
 -- 初始化 640×360（4 帧循环动画）的书房 Aseprite 主工程：
 --   artwork/study/room/study-master.aseprite
 --
--- 图层结构：
+-- 图层结构（严格遵守 纯材质 / 氛围 / 定向光 三层分离）：
+--   00_room_base          (石砖墙 y=0..291、凿石踢脚 y=292..301 与一点透视石砖地面 y=302..359)
+--   02_floor_decor/       (地面织物：一点透视磨损旧地毯 prop_rug，承接上方阴影与壁灯暖光)
+--   05_atmosphere/        (暗黑哥特冷影与接触 AO：prop_room_ambient、prop_floor_shade，不含彩色光源)
+--   08_back_light/        (墙地背光：prop_wall_lamp_glow、prop_window_bounce、prop_window_light)
+--   10_beyond/            (窗外远景：prop_window_view，含晴空、远山绿谷与浮空尖塔城堡)
+--   20_furniture/         (纯固有材质家具与道具：窗框、门、黑板框、公告板、纸箱、静态铁艺壁灯壳、
+--                          横挂哥特大剑、笔直落地铁座星象法杖、桌、电脑、书、墨水瓶羽毛笔、
+--                          转椅、prop_bookcase 书柜组、以及位于书柜第 3 层的静态水晶底座 prop_crystal_stand)
+--   30_chalkboard/        (黑板数学图：prop_chalkboard_d1，后续 Step 2.4 可扩展 d2/d3 多状态)
+--   35_notice_papers/     (三张可读便签：图层名即标题，User Data 即正文)
+--   40_lights_and_screens/(独立 4 帧循环微动画：prop_monitor_pulse、prop_wall_lamp_flame、prop_crystal_float)
+--   45_front_light/       (Z-buffer 前景定向受光：prop_lamp_rim、prop_window_rim、prop_crystal_glow)
+--   50_atmosphere_fg/     (家具前景暗黑哥特深影：prop_mood_shade)
+--   99_hotspot_mask       (默认隐藏：六大栏目颜色掩膜备份；export-study.lua 已优先按家具实时 Alpha 自动生成)
 --   _ref_reference        (隐藏备份：从 1280×720 reference.jpg 缩放至 640×360 的参考原图)
---   00_room_base          (23 色石砖墙与带苔平台)
---   05_floor_light/       (地面冷影、壁灯暖光与窗光，压在家具下方)
---   10_beyond/
---     prop_window_view    (窗外天空、山谷与浮空城堡，独立于石窗框)
---   20_furniture/
---     prop_window_frame   (双尖拱石窗框与窗台)
---     prop_door           (左侧拱门)
---     prop_chalkboard_frame (黑板木框与空石板)
---     prop_wall_lamp      (门与黑板之间的铜壁灯，含四帧火苗)
---     prop_desk / prop_computer / prop_book / prop_desk_chair
---     prop_bookcase/      (右侧书柜：柜体、四块层板与可移动的书组、黄铜四面体)
---   30_chalkboard/
---     prop_chalkboard_d1  (黑板数学图)
---   35_notice_papers/     (三张可读便签)
---   40_lights_and_screens/
---     prop_monitor_pulse  (屏幕曲线上的四帧运算光点)
---   99_hotspot_mask        (默认隐藏：六大栏目颜色掩膜，颜色须与 export-study.lua 的 SECTION_SPECS 一致)
 
 local NUM_FRAMES = 4
 local FRAME_DURATION = 0.18

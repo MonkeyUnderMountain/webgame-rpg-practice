@@ -35,16 +35,17 @@ Open the local address Vite prints. In the study:
 
 The editable master is [`artwork/study/room/study-master.aseprite`](artwork/study/room/study-master.aseprite). It is rebuilt from [`room-base.png`](artwork/study/room/room-base.png), the native-size [props](artwork/study/room/props/), and the [furnished reference](artwork/study/references/reference.jpg) by [`scripts/init-study-master.lua`](scripts/init-study-master.lua).
 
-Layer groups:
+Layer groups (strictly separating **pure materials**, **atmosphere/AO**, and **directional light**):
 
-- `00_room_base` — stone wall, dressed stone plinth (`y=292..301`), and one-point perspective stone floor (`y=302..359`).
+- `00_room_base` — stone wall (`y=0..291`), dressed stone plinth (`y=292..301`), and one-point perspective stone floor (`y=302..359`).
+- `02_floor_decor` — one-point perspective worn burgundy tapestry rug (`prop_rug`), placed beneath floor shadows and warm lantern glow so lighting falls naturally onto the fabric.
 - `05_atmosphere` — dark gothic cool room ambient and furniture contact AO (`prop_room_ambient`, `prop_floor_shade`), cleanly separated from directional lights.
-- `08_back_light` — brick-aware lantern glow (`prop_wall_lamp_glow`), sunlit window wall bounce (`prop_window_bounce`), and perspective window sunlight (`prop_window_light`), beneath the furniture.
-- `10_beyond` / `20_furniture` — mountain-valley & floating-citadel window view, plus pure-material frame, door, chalkboard, static iron wall lantern housing, desk, computer, book, chair, gothic bookcase (crown, scrolls, vial, tetrahedron), noticeboard and supply box.
-- `30_chalkboard` — the chalk diagram.
+- `08_back_light` — brick-aware lantern wall glow + pure smooth floor glow (`prop_wall_lamp_glow`), sunlit window wall bounce (`prop_window_bounce`), and perspective window sunlight (`prop_window_light`), beneath the furniture.
+- `10_beyond` / `20_furniture` — mountain-valley & floating-citadel window view, plus pure-material window frame, door, raised chalkboard, static iron wall lantern housing, wall-mounted horizontal gothic greatsword with iron brackets, upright glintstone astrolabe staff in iron floor stand, desk, computer, open book, inkwell & quill, chair, gothic bookcase (crown, scrolls, tetrahedron on shelf 3 stack, and static crystal chalice stand), noticeboard, and supply box.
+- `30_chalkboard` — the chalk diagram (`prop_chalkboard_d1`, ready for multi-diagram cycling in Step 2.4).
 - `35_notice_papers` — three pinned notes; layer name is the title, **User Data** is the text.
-- `40_lights_and_screens` — separate four-frame lantern flame (`prop_wall_lamp_flame`) and monitor pulse (`prop_monitor_pulse`).
-- `45_front_light` / `50_atmosphere_fg` — Z-buffered directional rim light over furniture (`prop_lamp_rim`, `prop_window_rim`) and corner foreground mood shade (`prop_mood_shade`), kept independent from furniture materials for easy atmosphere switching.
+- `40_lights_and_screens` — three independent four-frame animated overlays: lantern flame (`prop_wall_lamp_flame`, `280ms`), floating glintstone octahedron crystal in bookcase shelf 3 (`prop_crystal_float`, `520ms`), and monitor pulse (`prop_monitor_pulse`, `900ms`).
+- `45_front_light` / `50_atmosphere_fg` — Z-buffered directional rim light & glintstone alcove glow over furniture (`prop_lamp_rim`, `prop_window_rim`, `prop_crystal_glow`) and corner foreground mood shade (`prop_mood_shade`), kept independent from furniture materials for easy atmosphere switching.
 - `99_hotspot_mask` — fallback colour mask; `art:export` automatically derives `hotspots.png` from live furniture layer alphas so moving furniture in Aseprite moves its hit mask automatically.
 
 After editing layers in Aseprite, run:
@@ -65,7 +66,7 @@ npm.cmd run art:sync
 
 To rearrange the bookcase, expand `20_furniture/prop_bookcase`. Each of its four shelves has a board and movable book groups built from the same [upright, leaning and stacked books](artwork/study/room/props/bookcase/). The whole cabinet exports as one `props/bookcase.png`; the brass tetrahedron lives in `shelf_3`.
 
-The wrought-iron lantern housing (`20_furniture/prop_wall_lamp`) is a single static frame and its four-frame flame (`40_lights_and_screens/prop_wall_lamp_flame`) is exported as an independent overlay so the housing never jitters under fractional CSS scaling. Its wall glow and floor pool are separate static layers. The monitor dot is a four-frame strip; per-state `durationMs` in [`scripts/export-study.lua`](scripts/export-study.lua) sets the lantern flame to 280 ms per frame and the monitor to 900 ms per frame.
+The wrought-iron lantern housing (`20_furniture/prop_wall_lamp`) and crystal chalice (`20_furniture/prop_crystal_stand`) are single static frames, while their four-frame animations (`40_lights_and_screens/prop_wall_lamp_flame`, `prop_crystal_float`) and the monitor pulse (`prop_monitor_pulse`) export as independent overlays so static frames never jitter under fractional CSS scaling. Per-state `durationMs` in [`scripts/export-study.lua`](scripts/export-study.lua) sets the lantern flame to 280 ms, the floating crystal to 520 ms, and the monitor pulse to 900 ms per frame.
 
 The stone wall, plinth, and perspective floor are generated from 1× source sheets in [`artwork/study/room/tiles/`](artwork/study/room/tiles/) (`wall-tile.png`, `plinth-stones.png`, `floor-pavers.png`) via [`scripts/pave-floor.lua`](scripts/pave-floor.lua). On non-16:9 desktop viewports, four pixel-aligned extension bands fill the extra space around the core 640×360 room without cropping furniture. The [AI mood reference](artwork/study/references/ai-mood.jpg) is a lighting/colour study generated from the room and the furnished reference; it is not loaded by the game.
 
@@ -104,7 +105,7 @@ This type-checks the TypeScript source and builds the static site into `dist/`.
 | `scripts/` | Aseprite initialization, floor paving and export scripts |
 | `src/` | Scene runtime, hit-mask tracing, parchment panels and music control |
 | `content/home/` | Editable HTML for the five written sections |
-| `docs/` | [Architecture walkthrough](docs/ARCHITECTURE.md), [editing guide](docs/EDITING_GUIDE.md), [art direction](docs/ART_DIRECTION.md) and [roadmap](docs/ROADMAP.md) |
+| `docs/` | [**Resume & handoff guide**](docs/HANDOFF.md), [architecture walkthrough](docs/ARCHITECTURE.md), [editing guide](docs/EDITING_GUIDE.md), [art direction](docs/ART_DIRECTION.md), [tiled plan](docs/TILED_AND_LAYOUT_PLAN.md) and [roadmap](docs/ROADMAP.md) |
 
 ## Credits
 

@@ -5,23 +5,26 @@
 ```text
 artwork/study/room/tiles/ (1× 源素材：wall-tile / plinth-stones / floor-pavers)
   │
-  ├─ npm.cmd run art:repave (scripts/pave-floor.lua)
-  │    └──► 生成 room-base.png (640×360) + 连续透视延展图 (side-left / side-right / floor-bottom-tile)
+  ├─ npm.cmd run art:repave (scripts/pave-floor.lua + scripts/update-room-base.lua)
+  │    └──► 生成 room-base.png (640×360) + 连续透视延展图，并无损仅替换母版中的 00_room_base
   │
-artwork/study/room/study-master.aseprite (640×360, 4 帧循环时间轴)
+artwork/study/room/props/ + layout.json ◄── npm.cmd run art:sync (scripts/sync-from-master.lua)
+  │                                          (将母版手修 1× 像素与最新坐标回写至单件源稿)
+  ▼ npm.cmd run art:init (可选重建)
+artwork/study/room/study-master.aseprite (640×360, 4 帧循环时间轴，纯材质/氛围/定向光三层分离)
   │
   ├─ npm.cmd run art:export (scripts/export-study.mjs -> export-study.lua)
   │
   ├──► public/art/study/study.png        (3× 导出：1920×1080 书房底图)
   ├──► public/art/study/preview.png      (3× 导出：1920×1080 含全部可见家具与光影的完整合成预览图，用于 og:image)
-  ├──► public/art/study/hotspots.png     (1× 导出：640×360 六栏目颜色掩膜)
-  ├──► public/art/study/props/*.png      (3× 导出：自动裁剪透明边的静态与多帧精灵图)
+  ├──► public/art/study/hotspots.png     (1× 导出：640×360 按家具实时 Alpha 自动生成的六栏目颜色掩膜)
+  ├──► public/art/study/props/*.png      (3× 导出：33 个模块化零件，含地毯、氛围/光影与 3 处独立 4 帧微动画)
   ├──► public/art/study/tiles/*.png      (3× 导出：四周无缝扩屏延展图)
   ├──► public/art/study/ui/*.png         (3× 导出：九宫格像素弹窗框、关闭按钮与悬浮标签框)
   └──► src/study-scene.json              (自动计算的 640×360 坐标、延展图尺寸、帧率与交互清单)
 ```
 
-`study.png` 只包含 `00_room_base`（石砖墙、凿石踢脚条石与透视石砖地面）。窗景、窗框、门、黑板、桌椅、书柜、灯光与便签都是独立 PNG 零件，按场景清单的百分比坐标叠在底图上。
+`study.png` 只包含 `00_room_base`（石砖墙、凿石踢脚条石与透视石砖地面）。地毯（`02_floor_decor`）、氛围与接触阴影（`05_atmosphere` / `50_atmosphere_fg`）、定向光影（`08_back_light` / `45_front_light`）、纯材质家具与奇幻道具（`20_furniture`）、三处独立微动画（`40_lights_and_screens`：壁灯火苗 `280ms`、书柜悬浮水晶 `520ms`、屏幕光点 `900ms`）与便签都是独立 PNG 零件，按场景清单的百分比坐标与 `zIndex` 叠在底图上。
 
 ---
 
@@ -80,18 +83,18 @@ artwork/study/room/study-master.aseprite (640×360, 4 帧循环时间轴)
 
 ## 5. 六个栏目热点与便签
 
-`99_hotspot_mask` 是默认隐藏的 640×360 颜色掩膜层，初始化脚本按物件 Alpha 自动填色（同步应用 `SHIFT_Y = 24`）：
+[`scripts/export-study.lua`](../scripts/export-study.lua) 的 `SECTION_SPECS` 将六大栏目直接绑定到对应的可见家具图层，导出时**自动读取家具实时 Alpha 合成 640×360 `hotspots.png` 并计算包围盒**（因此在 Aseprite 中挪动家具后热点与描边自动跟随；`99_hotspot_mask` 仅作为缺图层时的回退备份）：
 
-| 栏目 | 物件 | 掩膜来源 |
+| 栏目 | 物件 | 实时 Alpha 来源图层 |
 | --- | --- | --- |
-| News | 软木公告板 | `noticeboard.png` |
-| Research | 黑板 | `chalkboard-frame.png` |
-| About | 书桌 + 椅子 | `desk.png` + `desk-chair.png` |
-| Notes | 书柜 | `bookcase/frame.png` |
-| Side quests | 桌边纸箱 | `supply-box.png` |
-| Look outside | 木门 | `door.png` |
+| News | 软木公告板 | `prop_noticeboard` |
+| Research | 黑板 | `prop_chalkboard_frame` |
+| About | 书桌 + 椅子 | `prop_desk` + `prop_desk_chair` |
+| Notes | 书柜 | `prop_bookcase` |
+| Side quests | 桌边纸箱 | `prop_supply_box` |
+| Look outside | 木门 | `prop_door` |
 
-颜色必须与 [`scripts/export-study.lua`](../scripts/export-study.lua) 的 `SECTION_SPECS` 一致。运行时用 `decodeMask()` 建立命中表，再用 Marching Squares 追踪外轮廓。三张便签则读取自身 PNG 的 `Alpha ≥ 16` 生成命中区和轮廓，叠在公告板之上（点便签读短文，点板面打开 News）。
+运行时用 `decodeMask()` 建立命中表，再用 Marching Squares 追踪外轮廓。三张便签则读取自身 PNG 的 `Alpha ≥ 16` 生成命中区和轮廓，叠在公告板之上（点便签读短文，点板面打开 News）。
 
 ---
 

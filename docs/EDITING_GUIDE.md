@@ -54,15 +54,16 @@
 | 图层 / 图层组 | 职责分类 | 作用 |
 | --- | --- | --- |
 | `00_room_base` | 基础建筑 | 石砖墙（`y=0..291`）、凿石踢脚条石（`y=292..301`）与一点透视石砖地面（`y=302..359`） |
+| `02_floor_decor` | 地面织物 | 一点透视磨损暗酒红旧地毯（`prop_rug`），位于氛围阴影与壁灯光之下，自然承接真实阴影与暖反光 |
 | `05_atmosphere` | **氛围（背）** | 暗黑哥特冷暗环境压暗与全屋墙地接触阴影（`prop_room_ambient`、`prop_floor_shade`），不含彩色光源 |
-| `08_back_light` | **光照（背）** | 墙地受光：砖面壁灯暖光（`prop_wall_lamp_glow`）、窗周砖面日光漫反射（`prop_window_bounce`）、透视地面窗光（`prop_window_light`） |
+| `08_back_light` | **光照（背）** | 墙地受光：砖面壁灯暖光+纯径向地面暖光（`prop_wall_lamp_glow`）、窗周砖面日光漫反射（`prop_window_bounce`）、透视地面窗光（`prop_window_light`） |
 | `10_beyond/prop_window_view` | 窗外远景 | 晴空、浮空尖塔城堡、雪山与绿谷河流（后续可按晴天/黄昏/星空切换） |
-| `20_furniture` | **纯净物品** | 纯固有材质的窗框、门、黑板框、静态铁艺壁灯壳、桌、电脑、书、椅子、哥特书柜（含顶冠/卷轴/小瓶/四面体）、公告板、纸箱 |
-| `30_chalkboard/prop_chalkboard_d1` | 黑板内容 | 黑板上的 Thales 定理粉笔图 |
+| `20_furniture` | **纯净物品** | 纯固有材质的窗框、门、黑板框、公告板、纸箱、静态铁艺壁灯壳、横挂哥特大剑（含锻铁壁挂托架）、笔直落地铁座辉石法杖、书桌、电脑、古书、墨水瓶羽毛笔、转椅、哥特书柜（含顶冠/底层卷轴/第 3 层书顶黄铜四面体），以及书柜第 3 层的静态水晶杯座（`prop_crystal_stand`） |
+| `30_chalkboard/prop_chalkboard_d1` | 黑板内容 | 黑板上的 Thales 定理粉笔图（Step 2.4 将扩展多图状态） |
 | `35_notice_papers` | 可读便签 | 三张可读便签；图层名是标题，User Data 是正文 |
-| `40_lights_and_screens` | 独立微动画 | 独立四帧壁灯火苗（`prop_wall_lamp_flame`）与四帧屏幕光点（`prop_monitor_pulse`） |
-| `45_front_light` | **光照（前）** | 家具前景受光高光（`prop_lamp_rim`、`prop_window_rim`，按 Z-Buffer 严格裁切遮挡） |
-| `50_atmosphere_fg` | **氛围（前）** | 角落家具同源暗黑哥特前景深影（`prop_mood_shade`，自动避开窗景、火苗与屏幕） |
+| `40_lights_and_screens` | 独立微动画 | 三处独立四帧微动效：壁灯火苗（`prop_wall_lamp_flame`，`280ms`）、书柜第 3 层悬浮八面体水晶（`prop_crystal_float`，`520ms`）与屏幕光点（`prop_monitor_pulse`，`900ms`） |
+| `45_front_light` | **光照（前）** | 家具前景受光高光（`prop_lamp_rim`、`prop_window_rim`、`prop_crystal_glow`，按 Z-Buffer 严格裁切遮挡） |
+| `50_atmosphere_fg` | **氛围（前）** | 角落家具同源暗黑哥特前景深影（`prop_mood_shade`，自动避开窗景、火苗、屏幕与书柜水晶暗格） |
 | `99_hotspot_mask` | 热点备份 | 默认隐藏；`art:export` 已自动按家具实时 Alpha 生成 `hotspots.png`，仅在缺图层时回退读取此层 |
 
 ### 六个栏目热点
@@ -94,7 +95,7 @@
    导出脚本 [`scripts/export-study.lua`](../scripts/export-study.lua) 会：
    - 将 `00_room_base` 按 `3×` 导出为 `study.png`（`1920×1080`）；
    - 将全部可见家具、光影、便签与第 1 帧动画合成并按 `3×` 导出为 `preview.png`（`1920×1080`，自动隐藏 `99_hotspot_mask` 与 `_ref_*` 参考层，供 `og:image` 与美术对比）；
-   - 将 `99_hotspot_mask` 按原尺寸导出为 `hotspots.png`，并计算六栏目包围盒；
+   - 读取六大对应家具图层的实时 Alpha 自动合成 `hotspots.png`（640×360）并计算六栏目包围盒（仅在缺图层时回退读取 `99_hotspot_mask`）；
    - 裁剪每个非空零件的透明边，按 `3×` 导出单张 PNG 或多帧横向精灵图到 `public/art/study/props/`；
    - 将 `artwork/study/room/tiles/` 中的四周延展图按 `3×` 导出到 `public/art/study/tiles/`；
    - 将 `artwork/study/ui/*.png` 按 `3×` 导出到 `public/art/study/ui/`；
@@ -109,8 +110,8 @@
 ### 便签、动画与书柜
 
 - **便签**：打开 `35_notice_papers`，复制任意一张纸片的**整个图层**，在第 1 帧移到软木板上。图层名是标题，**Layer Properties → User Data** 是正文（支持换行和中文）；隐藏或删除图层即可取下。
-- **动画与光**：铁艺壁灯灯壳（`20_furniture/prop_wall_lamp`）是纯静态 1 帧，四帧火苗（`wall-lamp-flame-1…4.png`）拆在 `40_lights_and_screens/prop_wall_lamp_flame` 独立播放，避免非整数缩放下精灵图平移引起灯壳抖动；屏幕光点在 `prop_monitor_pulse` 的四帧里移动。每帧速度由 `scripts/export-study.lua` 的 `durationMs` 控制（壁灯火苗 `280ms`，屏幕 `900ms`）。
-- **书柜**：展开 `20_furniture/prop_bookcase` 可逐层挪动书组或第三层的黄铜四面体，整个书柜统一导出为一张 `props/bookcase.png`。
+- **动画与光**：铁艺壁灯灯壳（`20_furniture/prop_wall_lamp`）与水晶底座（`20_furniture/prop_crystal_stand`）均为纯静态 1 帧，对应的四帧火苗（`prop_wall_lamp_flame`）与悬浮水晶（`prop_crystal_float`）以及屏幕光点（`prop_monitor_pulse`）拆在 `40_lights_and_screens` 独立播放，彻底避免非整数缩放下精灵图平移引起静态外壳微抖。每帧速度由 `scripts/export-study.lua` 的 `durationMs` 控制（壁灯火苗 `280ms`，悬浮水晶 `520ms`，屏幕光点 `900ms`）。
+- **书柜**：展开 `20_furniture/prop_bookcase` 可逐层挪动书组或第 3 层平装书顶的黄铜四面体，整个书柜统一导出为一张 `props/bookcase.png`；第 3 层右侧暗格的悬浮水晶由 `prop_crystal_stand`、`prop_crystal_float` 和 `prop_crystal_glow` 三层叠加呈现。
 
 ---
 
