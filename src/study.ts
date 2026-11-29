@@ -27,10 +27,9 @@ export type PropStateSpec = {
   frameDurationMs: number;
 };
 
-export type PropActionSpec = {
-  type: 'read-note';
-  text?: string;
-};
+export type PropActionSpec =
+  | { type: 'read-note'; text?: string }
+  | { type: 'cycle-prop'; target: string };
 
 export type PropSpec = {
   id: string;
@@ -251,11 +250,31 @@ export function mountStudy(
 
   // 挂载每个模块化零件及其状态精灵图
   type MountedProp = {
+    propEl: HTMLDivElement;
+    stateOrder: string[];
+    currentIndex: number;
     stateImages: Map<string, HTMLImageElement>;
   };
   const mountedProps = new Map<string, MountedProp>();
   const anchors = new Map<HotspotId, HTMLAnchorElement | HTMLButtonElement>();
   const wrappers = new Map<HotspotId, HTMLElement>();
+
+  // localStorage 工具：读写多状态零件当前停留在哪个 state（如 chalkboard-diagram -> diagram_2）
+  const storageKey = (id: string) => `study.prop.${id}`;
+  function readSavedState(id: string): string | null {
+    try {
+      return window.localStorage.getItem(storageKey(id));
+    } catch {
+      return null;
+    }
+  }
+  function saveState(id: string, stateId: string) {
+    try {
+      window.localStorage.setItem(storageKey(id), stateId);
+    } catch {
+      // 浏览器隐私模式或禁用了存储时静默跳过，不影响正常切图
+    }
+  }
 
   for (const prop of sceneProps) {
     const propEl = document.createElement('div');
@@ -269,6 +288,13 @@ export function mountStudy(
       zIndex: String(prop.zIndex),
     });
 
+    // 决定初始显示哪个 state：多状态零件优先读取 localStorage，找不到则回退到 defaultState
+    const stateOrder = prop.states.map((st) => st.id);
+    const savedId = stateOrder.length > 1 ? readSavedState(prop.id) : null;
+    const initialId = savedId && stateOrder.includes(savedId) ? savedId : prop.defaultState;
+    const initialIndex = Math.max(0, stateOrder.indexOf(initialId));
+    const activeStateId = stateOrder[initialIndex];
+
     const stateImages = new Map<string, HTMLImageElement>();
     for (const st of prop.states) {
       const sprite = new Image();
@@ -281,13 +307,47 @@ export function mountStudy(
         sprite.style.setProperty('--frames', String(st.frames));
         sprite.style.setProperty('--anim-duration', `${st.frames * st.frameDurationMs}ms`);
       }
-      sprite.hidden = st.id !== prop.defaultState;
+      sprite.hidden = st.id !== activeStateId;
       propEl.append(sprite);
       stateImages.set(st.id, sprite);
     }
 
     propsLayer.append(propEl);
-    mountedProps.set(prop.id, { stateImages });
+    mountedProps.set(prop.id, { 
+      propEl,
+      stateOrder,
+      currentIndex: initialIndex,
+      stateImages,
+    });
+  }
+
+  // 切换多状态零件到下一张图，写入 localStorage，并触发一次 CSS 擦除/重绘动效
+  function cyclePropState(targetId: string) {
+    const mounted = mountedProps.get(targetId);
+    if (!mounted || mounted.stateOrder.length === 0) return;
+
+    const total = mounted.stateOrder.length;
+    const prevId = mounted.stateOrder[mounted.currentIndex];
+    mounted.currentIndex = (mounted.currentIndex + 1) % total;
+    const nextId = mounted.stateOrder[mounted.currentIndex];
+
+    if (prevId !== nextId) {
+      const prevImg = mounted.stateImages.get(prevId);
+      if (prevImg) prevImg.hidden = true;
+      const nextImg = mounted.stateImages.get(nextId);
+      if (nextImg) nextImg.hidden = false;
+      saveState(targetId, nextId);
+    }
+
+    // 先移除类名再读取 offsetWidth 强制浏览器重排，确保连续点击时 CSS 动画每次都能从头重播
+    mounted.propEl.classList.remove('is-redrawing');
+    void mounted.propEl.offsetWidth;
+    mounted.propEl.classList.add('is-redrawing');
+    mounted.propEl.addEventListener(
+      'animationend',
+      () => mounted.propEl.classList.remove('is-redrawing'),
+      { once: true },
+    );
   }
 
   // 轮廓用 SVG 路径，和 Aseprite 主工程共享 640×360 基准像素坐标。
@@ -362,10 +422,29 @@ export function mountStudy(
       syncActive();
     });
 
-    if (spot.prop?.action?.type === 'read-note' && spot.prop.action.text) {
-      hotspot.dataset.noticeText = spot.prop.action.text;
+    const action = spot.prop?.action;
+    if (action?.type === 'read-note' && action.text) {
+      hotspot.dataset.noticeText = action.text;
       hotspot.setAttribute('aria-haspopup', 'dialog');
       hotspot.setAttribute('aria-controls', 'section-dialog');
+    } else if (action?.type === 'cycle-prop') {
+      const targetId = action.target;
+      const updateCycleLabel = () => {
+        const target = mountedProps.get(targetId);
+        if (!target || target.stateOrder.length <= 1) return;
+        const text = `${spot.label} (${target.currentIndex + 1}/${target.stateOrder.length})`;
+        caption.textContent = text;
+        hotspot.setAttribute('aria-label', text);
+      };
+      updateCycleLabel();
+
+      hotspot.addEventListener('click', () => {
+        cyclePropState(targetId);
+        updateCycleLabel();
+        // 鼠标点击后清除焦点，防止移开鼠标后悬停标签还一直粘在屏幕上；
+        // 用键盘 Tab + Enter 操作时 hovered 为 undefined，会保留焦点方便连续按 Enter。
+        if (hovered === spot.id) hotspot.blur();
+      });
     }
 
     wrap.append(hotspot, caption);

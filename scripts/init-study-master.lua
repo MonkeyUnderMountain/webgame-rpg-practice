@@ -130,7 +130,7 @@ local function addStaticImage(group, name, image, x, y)
 end
 
 local function addStaticProp(group, name, file, x, y)
-  addStaticImage(group, name, Image{ fromFile = propDir .. file }, x, y)
+  return addStaticImage(group, name, Image{ fromFile = propDir .. file }, x, y)
 end
 
 -- 四帧火苗和屏幕光点各自独立成像，不链接 cel；导出脚本会自动识别为动画。
@@ -187,6 +187,7 @@ furnitureGroup.name = "20_furniture"
 local wfx, wfy = posOf("window-frame", 399, 5 + SHIFT_Y)
 local doorX, doorY = posOf("door", 4, 66 + SHIFT_Y)
 local cbX, cbY = posOf("chalkboard-frame", 132, 76 + SHIFT_Y)
+local erX, erY = posOf("chalkboard-eraser", 153, 181)
 local nbX, nbY = posOf("noticeboard", 349, 84 + SHIFT_Y)
 local sbX, sbY = posOf("supply-box", 285, 240 + SHIFT_Y)
 local lampX, lampY = posOf("wall-lamp", 111, 103 + SHIFT_Y)
@@ -202,6 +203,7 @@ local chairX, chairY = posOf("desk-chair", 359, 251)
 addStaticProp(furnitureGroup, "prop_window_frame", "window-frame.png", wfx, wfy)
 addStaticProp(furnitureGroup, "prop_door", "door.png", doorX, doorY)
 addStaticProp(furnitureGroup, "prop_chalkboard_frame", "chalkboard-frame.png", cbX, cbY)
+addStaticProp(furnitureGroup, "prop_chalkboard_eraser", "chalkboard-eraser.png", erX, erY)
 addStaticProp(furnitureGroup, "prop_noticeboard", "noticeboard.png", nbX, nbY)
 addStaticProp(furnitureGroup, "prop_supply_box", "supply-box.png", sbX, sbY)
 -- 静态铁艺灯壳（永远 1 帧不动，避免精灵图平移造成亚像素微抖）
@@ -256,7 +258,10 @@ addStaticProp(furnitureGroup, "prop_crystal_stand", "crystal-stand.png", standX,
 -- 4. 黑板粉笔图
 local chalkGroup = master:newGroup()
 chalkGroup.name = "30_chalkboard"
-local cdX, cdY = posOf("chalkboard-d1", 157, 91 + SHIFT_Y)
+local cd2X, cd2Y = posOf("chalkboard-d2", 155, 80)
+local d2Layer = addStaticProp(chalkGroup, "prop_chalkboard_d2", "chalk-diagram-d2.png", cd2X, cd2Y)
+d2Layer.isVisible = false
+local cdX, cdY = posOf("chalkboard-d1", 167, 87)
 addStaticProp(chalkGroup, "prop_chalkboard_d1", "chalk-diagram.png", cdX, cdY)
 
 -- 便签共用纸片原稿。复制图层后，图层名即标题，User Data 文本即正文。

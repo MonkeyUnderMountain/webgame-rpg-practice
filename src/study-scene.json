@@ -474,10 +474,10 @@
     {
       "id": "chalkboard-diagram",
       "label": "Chalkboard Diagram",
-      "x": 170,
-      "y": 90,
-      "width": 119,
-      "height": 72,
+      "x": 155,
+      "y": 80,
+      "width": 168,
+      "height": 89,
       "zIndex": 3,
       "interactive": false,
       "defaultState": "diagram_1",
@@ -485,6 +485,37 @@
         {
           "id": "diagram_1",
           "src": "props/chalkboard-d1.png",
+          "frames": 1,
+          "frameDurationMs": 180
+        },
+        {
+          "id": "diagram_2",
+          "src": "props/chalkboard-d2.png",
+          "frames": 1,
+          "frameDurationMs": 180
+        }
+      ]
+    },
+    {
+      "id": "chalkboard-eraser",
+      "label": "Wipe board",
+      "x": 153,
+      "y": 181,
+      "width": 16,
+      "height": 5,
+      "zIndex": 4,
+      "interactive": true,
+      "priority": 16,
+      "outline": "largest",
+      "action": {
+        "type": "cycle-prop",
+        "target": "chalkboard-diagram"
+      },
+      "defaultState": "default",
+      "states": [
+        {
+          "id": "default",
+          "src": "props/chalkboard-eraser.png",
           "frames": 1,
           "frameDurationMs": 180
         }
@@ -682,57 +713,7 @@
     },
     {
       "id": "notice-paper-1",
-      "label": "On the board",
-      "x": 365,
-      "y": 117,
-      "width": 14,
-      "height": 13,
-      "zIndex": 4,
-      "interactive": true,
-      "priority": 15,
-      "outline": "largest",
-      "action": {
-        "type": "read-note",
-        "text": "Join either end of a diameter to a third point on the circle. The angle at that point is a right angle."
-      },
-      "defaultState": "default",
-      "states": [
-        {
-          "id": "default",
-          "src": "props/notice-paper-1.png",
-          "frames": 1,
-          "frameDurationMs": 180
-        }
-      ]
-    },
-    {
-      "id": "notice-paper-2",
-      "label": "Reading marker",
-      "x": 375,
-      "y": 137,
-      "width": 14,
-      "height": 13,
-      "zIndex": 4,
-      "interactive": true,
-      "priority": 15,
-      "outline": "largest",
-      "action": {
-        "type": "read-note",
-        "text": "The open book is at the triangle diagram. Compare it with the construction on the slate."
-      },
-      "defaultState": "default",
-      "states": [
-        {
-          "id": "default",
-          "src": "props/notice-paper-2.png",
-          "frames": 1,
-          "frameDurationMs": 180
-        }
-      ]
-    },
-    {
-      "id": "notice-paper-3",
-      "label": "Spare supplies",
+      "label": "Seminars",
       "x": 366,
       "y": 158,
       "width": 14,
@@ -743,13 +724,13 @@
       "outline": "largest",
       "action": {
         "type": "read-note",
-        "text": "Find the rolled plans, file folder and spare cable in the box beside the desk."
+        "text": "2026-September-22 I will try to organize a seminar on dynamics on projective spaces on Fall 2026."
       },
       "defaultState": "default",
       "states": [
         {
           "id": "default",
-          "src": "props/notice-paper-3.png",
+          "src": "props/notice-paper-1.png",
           "frames": 1,
           "frameDurationMs": 180
         }

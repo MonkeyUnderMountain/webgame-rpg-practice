@@ -223,6 +223,20 @@ local room = {
       defaultState = "diagram_1",
       states = {
         { id = "diagram_1", layer = "prop_chalkboard_d1", file = "chalkboard-d1.png" },
+        { id = "diagram_2", layer = "prop_chalkboard_d2", file = "chalkboard-d2.png", optional = true },
+      },
+    },
+    {
+      id = "chalkboard-eraser",
+      label = "Wipe board",
+      zIndex = 4,
+      interactive = true,
+      priority = 16,
+      outline = "largest",
+      action = { type = "cycle-prop", target = "chalkboard-diagram" },
+      defaultState = "default",
+      states = {
+        { id = "default", layer = "prop_chalkboard_eraser", file = "chalkboard-eraser.png" },
       },
     },
     {
@@ -783,7 +797,7 @@ local function toJson(val, indent, keyName)
         "background", "hotspotMask", "extensions", "top", "bottom", "left", "right", "side", "sections", "props",
         "id", "label", "key", "color", "x", "y", "width", "height", "zIndex",
         "interactive", "priority", "labelBelow", "outline",
-        "action", "type", "text",
+        "action", "type", "text", "target",
         "defaultState", "states", "src", "frames", "frameDurationMs",
       }
       local seen = {}

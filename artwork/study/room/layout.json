@@ -2,7 +2,9 @@
   "positions": {
     "book": { "x": 452, "y": 237 },
     "bookcase": { "x": 544, "y": 84 },
-    "chalkboard-d1": { "x": 170, "y": 90 },
+    "chalkboard-d1": { "x": 167, "y": 87 },
+    "chalkboard-d2": { "x": 155, "y": 80 },
+    "chalkboard-eraser": { "x": 153, "y": 181 },
     "chalkboard-frame": { "x": 138, "y": 68 },
     "computer": { "x": 362, "y": 197 },
     "crystal-float": { "x": 598, "y": 209 },
@@ -32,9 +34,7 @@
     "window-view": { "x": 418, "y": 48 }
   },
   "notices": [
-    { "title": "On the board", "text": "Join either end of a diameter to a third point on the circle. The angle at that point is a right angle.", "x": 365, "y": 117 },
-    { "title": "Reading marker", "text": "The open book is at the triangle diagram. Compare it with the construction on the slate.", "x": 375, "y": 137 },
-    { "title": "Spare supplies", "text": "Find the rolled plans, file folder and spare cable in the box beside the desk.", "x": 366, "y": 158 }
+    { "title": "Seminars", "text": "2026-September-22 I will try to organize a seminar on dynamics on projective spaces on Fall 2026.", "x": 366, "y": 158 }
   ],
   "customProps": [
   ]

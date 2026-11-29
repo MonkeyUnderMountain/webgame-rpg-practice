@@ -263,6 +263,14 @@ footer small a { text-decoration: underline; text-underline-offset: 0.18em; }
   to { transform: translate3d(-100%, 0, 0); }
 }
 
+.study-prop.is-redrawing .study-prop-sprite:not([hidden]) {
+  animation: chalk-redraw 260ms ease-out;
+}
+@keyframes chalk-redraw {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); }
+  to   { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+
 /* SVG 轮廓层：与 Aseprite 共享 640×360 坐标，青蓝月光描边 */
 .study-outline-map {
   position: absolute;

@@ -63,6 +63,8 @@
 
 - [ ] **替换门外占位图**：用真实风景照或像素插画替换 `public/art/study/outside.svg`，并更新 `index.html` 中 `#door-dialog` 的图注
 - [ ] **替换标签页图标**：用自制像素图替换 `public/favicon.ico`，并更新 `index.html` 中 `<link rel="icon">`
+- [ ] **替换占位音乐**：用自制或授权的哥特/中世纪风格背景音乐替换 `public/audio/study/medieval-abbey.mp3`，并更新 `index.html` 中 `<audio>` 的 `src`
+- [ ] **修改便签逻辑**： 分离美术和内容，通过id或 `data-note` 属性在 `layout.json` 中指定便签内容，便于后续动态更新
 - [ ] **压缩背景音乐体积**：将 `public/audio/study/medieval-abbey.mp3`（当前 ~5.4 MB）转码或裁剪到 ~1.5 MB 左右，加快点击后的首播速度
 - [ ] **统一文案、栏目与文档细节**：审校 `content/home/` 下五个栏目的外链与近况；对齐导航与热点大小写（`Side quests` / `Side Quests`），同步 `docs/EDITING_GUIDE.md` 中关于窗景的描述
 - [ ] **清理未使用的字体依赖（可选）**：确认不再需要后移除早期遗留的 `@fontsource` 字体包（`cinzel`、`space-grotesk`、`eb-garamond`）
