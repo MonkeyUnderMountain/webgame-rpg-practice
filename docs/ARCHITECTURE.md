@@ -110,5 +110,7 @@ artwork/study/room/study-master.aseprite (640×360, 4 帧循环时间轴)
 
 - `?debug=hotspots`：在画面上叠加 640×360 彩色命中掩膜与全部轮廓。
 - `npm.cmd run build`：`tsc --noEmit` 类型检查后由 Vite 生成 `dist/`。
-- `npm.cmd run art:export`：从 `study-master.aseprite` 导出底图、零件、掩膜，并按 3× 同步导出 `tiles/` 与 `ui/`。
-- `npm.cmd run art:init`：从 `room-base.png` 与 `props/` 重建母版并导出；`npm.cmd run art:repave` 会先调用 `scripts/pave-floor.lua` 从 `tiles/` 重铺底图与四周透视延展图。
+- `npm.cmd run art:export`：从 `study-master.aseprite` 导出底图、完整预览图、按家具实时 Alpha 自动重算的 `hotspots.png`、全部零件，并按 3× 同步导出 `tiles/` 与 `ui/`。
+- `npm.cmd run art:sync`：将 `study-master.aseprite` 中手修过的 1× 像素与最新 `(x, y)` 坐标反向回写到 `artwork/study/room/props/` 与 `artwork/study/room/layout.json`。
+- `npm.cmd run art:repave`：先调用 `scripts/pave-floor.lua` 重铺底图与透视延展图，再由 `scripts/update-room-base.lua` **无损只替换母版中的 `00_room_base`**（保留所有其他手修图层与坐标）并导出。
+- `npm.cmd run art:init`：从 `room-base.png`、`props/` 与 `layout.json` 重建母版并导出。

@@ -10,12 +10,12 @@ local rgbaA = app.pixelColor.rgbaA
 local roomId = "study"
 
 local SECTION_SPECS = {
-  { id = "news",     label = "News",         key = 1, priority = 2, labelBelow = false, outline = "all",     color = { 58, 215, 255 } },
-  { id = "research", label = "Research",     key = 2, priority = 3, labelBelow = false, outline = "all",     color = { 89, 226, 138 } },
-  { id = "profile",  label = "About",        key = 3, priority = 6, labelBelow = false, outline = "all",     color = { 255, 210, 122 } },
-  { id = "notes",    label = "Notes",        key = 4, priority = 4, labelBelow = false, outline = "largest", color = { 255, 154, 120 } },
-  { id = "quests",   label = "Side Quests",  key = 5, priority = 5, labelBelow = false, outline = "all",     color = { 214, 140, 255 } },
-  { id = "door",     label = "Look outside", key = 6, priority = 1, labelBelow = false, outline = "all",     color = { 255, 122, 168 } },
+  { id = "news",     label = "News",         key = 1, priority = 2, labelBelow = false, outline = "all",     color = { 58, 215, 255 },  layers = { "prop_noticeboard" } },
+  { id = "research", label = "Research",     key = 2, priority = 3, labelBelow = false, outline = "all",     color = { 89, 226, 138 },  layers = { "prop_chalkboard_frame" } },
+  { id = "profile",  label = "About",        key = 3, priority = 6, labelBelow = false, outline = "all",     color = { 255, 210, 122 }, layers = { "prop_desk", "prop_desk_chair" } },
+  { id = "notes",    label = "Notes",        key = 4, priority = 4, labelBelow = false, outline = "largest", color = { 255, 154, 120 }, layers = { "prop_bookcase" } },
+  { id = "quests",   label = "Side Quests",  key = 5, priority = 5, labelBelow = false, outline = "all",     color = { 214, 140, 255 }, layers = { "prop_supply_box" } },
+  { id = "door",     label = "Look outside", key = 6, priority = 1, labelBelow = false, outline = "all",     color = { 255, 122, 168 }, layers = { "prop_door" } },
 }
 
 local room = {
@@ -53,6 +53,16 @@ local room = {
       defaultState = "default",
       states = {
         { id = "default", layer = "prop_wall_lamp_glow", file = "wall-lamp-glow.png" },
+      },
+    },
+    {
+      id = "window-bounce",
+      label = "Window Wall Bounce",
+      zIndex = 0,
+      interactive = false,
+      defaultState = "default",
+      states = {
+        { id = "default", layer = "prop_window_bounce", file = "window-bounce.png" },
       },
     },
     {
@@ -193,6 +203,36 @@ local room = {
       defaultState = "default",
       states = {
         { id = "default", layer = "prop_monitor_pulse", file = "monitor-pulse.png", durationMs = 900 },
+      },
+    },
+    {
+      id = "lamp-rim",
+      label = "Lantern Rim Light",
+      zIndex = 5,
+      interactive = false,
+      defaultState = "default",
+      states = {
+        { id = "default", layer = "prop_lamp_rim", file = "lamp-rim.png" },
+      },
+    },
+    {
+      id = "window-rim",
+      label = "Window Rim Light",
+      zIndex = 5,
+      interactive = false,
+      defaultState = "default",
+      states = {
+        { id = "default", layer = "prop_window_rim", file = "window-rim.png" },
+      },
+    },
+    {
+      id = "mood-shade",
+      label = "Foreground Mood Shade",
+      zIndex = 6,
+      interactive = false,
+      defaultState = "default",
+      states = {
+        { id = "default", layer = "prop_mood_shade", file = "mood-shade.png" },
       },
     },
   },
@@ -387,15 +427,79 @@ local preview = scaleImageNearest(preview1x, room.exportScale)
 preview:saveAs(room.outDir .. "preview.png")
 print(string.format("[%s] Exported preview.png (%dx%d)", roomId, preview.width, preview.height))
 
--- 2. 导出 99_hotspot_mask -> <outDir>hotspots.png (1×)
---    只写入实际在掩膜层中有像素的栏目，尚未分配对象的栏目不会产生虚假坐标。
+-- 2. 按家具图层实时 Alpha 自动合成 <outDir>hotspots.png (1×)
+--    在 Aseprite 中直接挪动门、黑板、书柜、桌椅、公告板、纸箱位置后，无需手绘 99_hotspot_mask，
+--    导出脚本会自动跟随家具最新位置重算点击掩膜与青蓝悬停轮廓；若找不到对应图层则回退读取 99_hotspot_mask。
 local exportedSections = {}
-local maskLayer = findLayer(spr.layers, "99_hotspot_mask")
-local maskImg1x = getLayerFrameImage(maskLayer, 1)
-maskImg1x:saveAs(room.outDir .. "hotspots.png")
-print(string.format("[%s] Exported hotspots.png (%dx%d)", roomId, maskImg1x.width, maskImg1x.height))
+local maskImg1x = Image(baseW, baseH, ColorMode.RGB)
+maskImg1x:clear(rgba(0, 0, 0, 0))
 
-if maskLayer then
+local function stampLayerAlpha(layer, r, g, b)
+  if not layer then return false end
+  if layer.isGroup then
+    local any = false
+    for _, child in ipairs(layer.layers) do
+      if child.isVisible then
+        if stampLayerAlpha(child, r, g, b) then any = true end
+      end
+    end
+    return any
+  end
+  local cel = layer:cel(1) or layer.cels[1]
+  if not cel then return false end
+  local img = cel.image
+  local ox, oy = cel.position.x, cel.position.y
+  local stamped = false
+  local pxColor = rgba(r, g, b, 255)
+  for y = 0, img.height - 1 do
+    local gy = oy + y
+    if gy >= 0 and gy < baseH then
+      for x = 0, img.width - 1 do
+        if rgbaA(img:getPixel(x, y)) > 0 then
+          local gx = ox + x
+          if gx >= 0 and gx < baseW then
+            maskImg1x:drawPixel(gx, gy, pxColor)
+            stamped = true
+          end
+        end
+      end
+    end
+  end
+  return stamped
+end
+
+local manualMaskLayer = findLayer(spr.layers, "99_hotspot_mask")
+local manualMaskImg = manualMaskLayer and getLayerFrameImage(manualMaskLayer, 1) or nil
+
+for _, sec in ipairs(SECTION_SPECS) do
+  local c = sec.color
+  local stamped = false
+  if sec.layers then
+    for _, layerName in ipairs(sec.layers) do
+      local lyr = findLayer(spr.layers, layerName)
+      if lyr and lyr.isVisible then
+        if stampLayerAlpha(lyr, c[1], c[2], c[3]) then stamped = true end
+      end
+    end
+  end
+  -- 回退：如果某个栏目没有关联可见家具层，保留 99_hotspot_mask 中该颜色的手动像素
+  if not stamped and manualMaskImg then
+    local pxColor = rgba(c[1], c[2], c[3], 255)
+    for y = 0, baseH - 1 do
+      for x = 0, baseW - 1 do
+        local px = manualMaskImg:getPixel(x, y)
+        if rgbaA(px) > 0 and rgbaR(px) == c[1] and rgbaG(px) == c[2] and rgbaB(px) == c[3] then
+          maskImg1x:drawPixel(x, y, pxColor)
+        end
+      end
+    end
+  end
+end
+
+maskImg1x:saveAs(room.outDir .. "hotspots.png")
+print(string.format("[%s] Exported hotspots.png (%dx%d, synced from live furniture layers)", roomId, maskImg1x.width, maskImg1x.height))
+
+do
   local boundsByKey = {}
   for _, sec in ipairs(SECTION_SPECS) do
     boundsByKey[sec.key] = { minX = baseW, minY = baseH, maxX = -1, maxY = -1 }

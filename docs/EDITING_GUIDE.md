@@ -4,29 +4,30 @@
 
 ---
 
-## 0. 美术资源的三层管理模型（先看懂这一张图）
+## 0. 美术资源的三层双向管理模型（Aseprite 优先，无损防覆盖）
 
-本项目的美术资产按 **「原材料 → 总装母版 → 网页成品」** 三层严格分离，避免手动改错文件或被导出脚本覆盖：
+本项目的美术资产按 **「单件 1× 原稿 ↔ Aseprite 整屋母版 → 3× 网页成品」** 管理，现在已打通**双向同步与无损重铺**，你可以放心直接在 `study-master.aseprite` 里手修像素或拖动物件位置：
 
 ```text
-【第 1 层：1× 原材料仓库】artwork/study/          ← 平时画画、修素材改这里
-  ├── room/tiles/     墙砖、踢脚、地砖纹理（1× 小块）
-  ├── room/props/     每个家具、光影、动画帧的 1× 原图（如 wall-lamp.png）
-  ├── ui/             弹窗框、关闭按钮、标签框的 1× 原图
-  └── references/     参考图（不参与运行）
+【第 1 层：1× 原稿与坐标备份】artwork/study/
+  ├── room/tiles/      墙砖、踢脚、地砖纹理（1× 小块）
+  ├── room/props/      每个家具、氛围、光影、动画帧的 1× 单件原图
+  ├── room/layout.json 由 art:sync 自动记录的各零件实时 (x, y) 坐标、便签与自定义图层
+  ├── ui/              弹窗框、关闭按钮、标签框的 1× 原图
+  └── references/      参考图（不参与运行）
+         │  ▲
+         │  │ npm.cmd run art:sync   (把你在母版里手修的 1× 像素与新坐标回写到 props/ + layout.json)
+         │  │ npm.cmd run art:repave (只重铺墙地并无损替换母版里的 00_room_base，绝不动其他图层！)
+         ▼  │ npm.cmd run art:init   (按 props/ + layout.json 重建母版)
+【第 2 层：1× 整屋创作母版】artwork/study/room/study-master.aseprite  ← 日常直接在这里改最顺手！
+  └── 640×360 整屋工程：物品、氛围、背光、前景受光彻底拆层，支持直接画画、挪位置、预览动画
          │
-         │  npm.cmd run art:repave  (用 tiles/ 算 room-base.png 和透视延展图)
-         │  npm.cmd run art:init    (按 init-study-master.lua 把原材料组装成母版)
-         ▼
-【第 2 层：1× 总装母版】artwork/study/room/study-master.aseprite
-  └── 640×360 整屋工程：全部图层、4 帧时间轴、便签文字、6 栏目颜色掩膜
-         │
-         │  npm.cmd run art:export  (按 export-study.lua 拆层 + 放大 3× + 生成清单)
+         │  npm.cmd run art:export   (拆层 + 按家具实时 Alpha 自动重算热点掩膜 + 3× 导出 + 写清单)
          ▼
 【第 3 层：3× 网页成品】浏览器只读这里！          ← 不要手改，下次导出会被覆盖
   ├── public/art/study/study.png        (1920×1080 纯墙地底图)
   ├── public/art/study/preview.png      (1920×1080 含全部家具与光影的完整预览图)
-  ├── public/art/study/hotspots.png     (640×360 热点颜色掩膜)
+  ├── public/art/study/hotspots.png     (640×360 实时跟随家具自动生成的热点掩膜)
   ├── public/art/study/props/*.png      (3× 零件与多帧横向精灵图)
   ├── public/art/study/tiles/*.png      (3× 四周扩屏延展图)
   ├── public/art/study/ui/*.png         (3× 像素 UI 框)
@@ -35,14 +36,12 @@
 
 ### 日常修改速查表
 
-> **防坑原则**：`art:init` / `art:repave` 会用第 1 层**覆盖重建** `study-master.aseprite`。日常精修建议优先沉淀在第 1 层（`props/`、`tiles/`、`ui/`），这样整套工程随时可一键无损重建。
-
-| 你想改什么 | 去改哪里 | 运行命令 |
+| 你想做什么 | 去改哪里 | 运行命令 |
 | --- | --- | --- |
-| 精修家具、光影、动效帧或新增道具 | 第 1 层 `artwork/study/room/props/`（改坐标或加新层时同步改 `init-study-master.lua` 与 `export-study.lua`） | `npm.cmd run art:init` |
-| 改石墙/踢脚/地砖 Tile 或透视参数 | 第 1 层 `artwork/study/room/tiles/` 或 `scripts/pave-floor.lua` | `npm.cmd run art:repave` |
-| 改弹窗边框、关闭按钮、悬停标签框 | 第 1 层 `artwork/study/ui/` | `npm.cmd run art:export` |
-| 在整屋视图里临时摆位或改便签文案 | 直接开第 2 层 `study-master.aseprite` | `npm.cmd run art:export` *(定稿后记得同步回第 1 层或 `init-study-master.lua`)* |
+| **在整屋里直接手修像素、挪家具位置、改便签或加新 `prop_*` 图层（最推荐）** | 直接开 `artwork/study/room/study-master.aseprite` 修改并 `Ctrl+S` | 1. 跑 `npm.cmd run art:export` 立刻在浏览器预览（热点与轮廓自动跟着家具移动！）<br>2. 修满意后跑一次 `npm.cmd run art:sync` 把 1× 像素和最新坐标回写到 `props/` 与 `layout.json` |
+| **改石墙 / 踢脚 / 地砖 Tile 或透视角度** | 改 `artwork/study/room/tiles/` 或 `scripts/pave-floor.lua` | `npm.cmd run art:repave`（**无损！**只替换母版里的 `00_room_base`，保留你手修的所有家具与坐标） |
+| **改弹窗边框、关闭按钮、悬停标签框** | 改 `artwork/study/ui/` | `npm.cmd run art:export` |
+| **需要从单件 `props/` + `layout.json` 彻底重建母版** | 确认已跑过 `art:sync` 或改好 `props/` | `npm.cmd run art:init` |
 
 ---
 
@@ -52,16 +51,19 @@
 
 ### 图层结构
 
-| 图层 / 图层组 | 作用 |
-| --- | --- |
-| `00_room_base` | 石砖墙（`y=0..291`）、凿石踢脚条石（`y=292..301`）与一点透视石砖地面（`y=302..359`） |
-| `05_floor_light` | 暗黑哥特环境压暗与全屋接触阴影（`prop_room_ambient`）、地面冷影（`prop_floor_shade`）、砖面壁灯暖光、透视窗光，均在家具下方 |
-| `10_beyond/prop_window_view` | 窗外晴空、浮空尖塔城堡、雪山与绿谷河流 |
-| `20_furniture` | 窗框、门、黑板框、静态铁艺壁灯壳、桌、电脑、书、椅子、书柜、公告板、纸箱 |
-| `30_chalkboard/prop_chalkboard_d1` | 黑板上的 Thales 定理粉笔图 |
-| `35_notice_papers` | 三张可读便签；图层名是标题，User Data 是正文 |
-| `40_lights_and_screens` | 独立四帧壁灯火苗（`prop_wall_lamp_flame`）与四帧屏幕光点（`prop_monitor_pulse`） |
-| `99_hotspot_mask` | 默认隐藏的六栏目颜色掩膜 |
+| 图层 / 图层组 | 职责分类 | 作用 |
+| --- | --- | --- |
+| `00_room_base` | 基础建筑 | 石砖墙（`y=0..291`）、凿石踢脚条石（`y=292..301`）与一点透视石砖地面（`y=302..359`） |
+| `05_atmosphere` | **氛围（背）** | 暗黑哥特冷暗环境压暗与全屋墙地接触阴影（`prop_room_ambient`、`prop_floor_shade`），不含彩色光源 |
+| `08_back_light` | **光照（背）** | 墙地受光：砖面壁灯暖光（`prop_wall_lamp_glow`）、窗周砖面日光漫反射（`prop_window_bounce`）、透视地面窗光（`prop_window_light`） |
+| `10_beyond/prop_window_view` | 窗外远景 | 晴空、浮空尖塔城堡、雪山与绿谷河流（后续可按晴天/黄昏/星空切换） |
+| `20_furniture` | **纯净物品** | 纯固有材质的窗框、门、黑板框、静态铁艺壁灯壳、桌、电脑、书、椅子、哥特书柜（含顶冠/卷轴/小瓶/四面体）、公告板、纸箱 |
+| `30_chalkboard/prop_chalkboard_d1` | 黑板内容 | 黑板上的 Thales 定理粉笔图 |
+| `35_notice_papers` | 可读便签 | 三张可读便签；图层名是标题，User Data 是正文 |
+| `40_lights_and_screens` | 独立微动画 | 独立四帧壁灯火苗（`prop_wall_lamp_flame`）与四帧屏幕光点（`prop_monitor_pulse`） |
+| `45_front_light` | **光照（前）** | 家具前景受光高光（`prop_lamp_rim`、`prop_window_rim`，按 Z-Buffer 严格裁切遮挡） |
+| `50_atmosphere_fg` | **氛围（前）** | 角落家具同源暗黑哥特前景深影（`prop_mood_shade`，自动避开窗景、火苗与屏幕） |
+| `99_hotspot_mask` | 热点备份 | 默认隐藏；`art:export` 已自动按家具实时 Alpha 生成 `hotspots.png`，仅在缺图层时回退读取此层 |
 
 ### 六个栏目热点
 
@@ -76,7 +78,7 @@
 | Side quests | `214, 140, 255` | 纸箱 |
 | Look outside | `255, 122, 168` | 木门 |
 
-颜色必须与 [`scripts/export-study.lua`](../scripts/export-study.lua) 的 `SECTION_SPECS` 完全一致。初始化脚本会按物件 Alpha 自动生成掩膜；如果你在 Aseprite 里移动了物件，也要同步移动 `99_hotspot_mask` 里对应的色块，或在 [`scripts/init-study-master.lua`](../scripts/init-study-master.lua) 的 `sectionMasks` 表里更新坐标。
+颜色与对应家具图层定义在 [`scripts/export-study.lua`](../scripts/export-study.lua) 的 `SECTION_SPECS`。现在 **`art:export` 会直接读取 `study-master.aseprite` 中六大对应家具图层的实时 Alpha 自动生成 `hotspots.png` 与包围盒**——在 Aseprite 里直接挪动门、黑板、书柜、桌椅、公告板或纸箱后，无需手动重涂 `99_hotspot_mask`，点击热区与青蓝描边都会自动跟过去！
 
 三张便签不涂在掩膜层：它们是独立图层，导出后由前端读取 PNG 的 Alpha 生成命中区和轮廓，并盖在公告板之上。所有悬停标签统一显示在物件正上方。
 
@@ -97,12 +99,12 @@
    - 将 `artwork/study/room/tiles/` 中的四周延展图按 `3×` 导出到 `public/art/study/tiles/`；
    - 将 `artwork/study/ui/*.png` 按 `3×` 导出到 `public/art/study/ui/`；
    - 自动更新 [`src/study-scene.json`](../src/study-scene.json)。
-3. 如果要从源素材重建母版或重铺底图与透视延展：
+3. 其他三条常用管线命令：
    ```powershell
-   npm.cmd run art:init
-   npm.cmd run art:repave   # 先从 tiles/ 重铺墙/踢脚/透视地面与延展图，再重建母版并导出
+   npm.cmd run art:sync     # 把母版里手修的 1× 像素与最新坐标回写到 props/ 与 layout.json
+   npm.cmd run art:repave   # 从 tiles/ 重铺底图与透视延展带，无损只替换母版里的 00_room_base 再导出
+   npm.cmd run art:init     # 从 props/ + layout.json 重新组装母版并导出
    ```
-   `art:init` / `art:repave` 会覆盖母版；直接改母版后请用 `art:export`。
 
 ### 便签、动画与书柜
 

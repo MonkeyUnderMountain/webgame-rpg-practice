@@ -56,14 +56,28 @@ function runLua(scriptRelPath) {
 }
 
 const forceInit = process.argv.includes('--init');
-if (process.argv.includes('--repave')) {
-  if (!forceInit) {
-    console.error('--repave requires --init.');
+const doRepave = process.argv.includes('--repave');
+const doSync = process.argv.includes('--sync');
+
+if (doSync) {
+  if (!existsSync(masterFile)) {
+    console.error(`Missing ${room.master}; nothing to sync.`);
     process.exit(1);
   }
-  console.log('[study] Repaving the starter background from the flagstone tiles...');
-  runLua('scripts/pave-floor.lua');
+  console.log('[study] Syncing 1x props and coordinates from study-master.aseprite -> props/ & layout.json...');
+  runLua('scripts/sync-from-master.lua');
+  process.exit(0);
 }
+
+if (doRepave) {
+  console.log('[study] Repaving room-base.png and continuous perspective extension tiles...');
+  runLua('scripts/pave-floor.lua');
+  if (!forceInit && existsSync(masterFile)) {
+    console.log('[study] Updating only 00_room_base inside study-master.aseprite (preserving all other layers)...');
+    runLua('scripts/update-room-base.lua');
+  }
+}
+
 if (forceInit || !existsSync(masterFile)) {
   console.log(`[study] Initializing ${room.master}...`);
   runLua(room.initScript);

@@ -37,8 +37,8 @@
       "color": [58, 215, 255],
       "x": 349,
       "y": 108,
-      "width": 37,
-      "height": 75,
+      "width": 35,
+      "height": 73,
       "priority": 2,
       "labelBelow": false,
       "outline": "all"
@@ -50,8 +50,8 @@
       "color": [89, 226, 138],
       "x": 132,
       "y": 100,
-      "width": 206,
-      "height": 128,
+      "width": 204,
+      "height": 126,
       "priority": 3,
       "labelBelow": false,
       "outline": "all"
@@ -61,10 +61,10 @@
       "label": "About",
       "key": 3,
       "color": [255, 210, 122],
-      "x": 338,
+      "x": 346,
       "y": 240,
-      "width": 200,
-      "height": 84,
+      "width": 192,
+      "height": 83,
       "priority": 6,
       "labelBelow": false,
       "outline": "all"
@@ -74,10 +74,10 @@
       "label": "Notes",
       "key": 4,
       "color": [255, 154, 120],
-      "x": 545,
-      "y": 98,
-      "width": 85,
-      "height": 211,
+      "x": 544,
+      "y": 84,
+      "width": 86,
+      "height": 223,
       "priority": 4,
       "labelBelow": false,
       "outline": "largest"
@@ -87,10 +87,10 @@
       "label": "Side Quests",
       "key": 5,
       "color": [214, 140, 255],
-      "x": 285,
+      "x": 286,
       "y": 265,
-      "width": 53,
-      "height": 47,
+      "width": 50,
+      "height": 44,
       "priority": 5,
       "labelBelow": false,
       "outline": "all"
@@ -162,6 +162,25 @@
         {
           "id": "default",
           "src": "props/wall-lamp-glow.png",
+          "frames": 1,
+          "frameDurationMs": 180
+        }
+      ]
+    },
+    {
+      "id": "window-bounce",
+      "label": "Window Wall Bounce",
+      "x": 393,
+      "y": 41,
+      "width": 190,
+      "height": 227,
+      "zIndex": 0,
+      "interactive": false,
+      "defaultState": "default",
+      "states": [
+        {
+          "id": "default",
+          "src": "props/window-bounce.png",
           "frames": 1,
           "frameDurationMs": 180
         }
@@ -248,8 +267,8 @@
       "label": "Chalkboard Frame",
       "x": 132,
       "y": 100,
-      "width": 206,
-      "height": 128,
+      "width": 204,
+      "height": 126,
       "zIndex": 2,
       "interactive": false,
       "defaultState": "default",
@@ -265,10 +284,10 @@
     {
       "id": "desk",
       "label": "Desk",
-      "x": 338,
+      "x": 346,
       "y": 240,
-      "width": 200,
-      "height": 77,
+      "width": 192,
+      "height": 74,
       "zIndex": 2,
       "interactive": false,
       "defaultState": "default",
@@ -286,8 +305,8 @@
       "label": "Computer",
       "x": 362,
       "y": 197,
-      "width": 74,
-      "height": 58,
+      "width": 73,
+      "height": 56,
       "zIndex": 3,
       "interactive": false,
       "defaultState": "default",
@@ -322,10 +341,10 @@
     {
       "id": "desk-chair",
       "label": "Desk Chair",
-      "x": 365,
+      "x": 369,
       "y": 240,
-      "width": 69,
-      "height": 84,
+      "width": 63,
+      "height": 83,
       "zIndex": 4,
       "interactive": false,
       "defaultState": "default",
@@ -341,10 +360,10 @@
     {
       "id": "bookcase",
       "label": "Bookcase",
-      "x": 545,
-      "y": 98,
-      "width": 85,
-      "height": 211,
+      "x": 544,
+      "y": 84,
+      "width": 86,
+      "height": 223,
       "zIndex": 2,
       "interactive": false,
       "defaultState": "default",
@@ -434,12 +453,69 @@
       ]
     },
     {
+      "id": "lamp-rim",
+      "label": "Lantern Rim Light",
+      "x": 80,
+      "y": 108,
+      "width": 59,
+      "height": 105,
+      "zIndex": 5,
+      "interactive": false,
+      "defaultState": "default",
+      "states": [
+        {
+          "id": "default",
+          "src": "props/lamp-rim.png",
+          "frames": 1,
+          "frameDurationMs": 180
+        }
+      ]
+    },
+    {
+      "id": "window-rim",
+      "label": "Window Rim Light",
+      "x": 380,
+      "y": 45,
+      "width": 180,
+      "height": 257,
+      "zIndex": 5,
+      "interactive": false,
+      "defaultState": "default",
+      "states": [
+        {
+          "id": "default",
+          "src": "props/window-rim.png",
+          "frames": 1,
+          "frameDurationMs": 180
+        }
+      ]
+    },
+    {
+      "id": "mood-shade",
+      "label": "Foreground Mood Shade",
+      "x": 4,
+      "y": 29,
+      "width": 626,
+      "height": 280,
+      "zIndex": 6,
+      "interactive": false,
+      "defaultState": "default",
+      "states": [
+        {
+          "id": "default",
+          "src": "props/mood-shade.png",
+          "frames": 1,
+          "frameDurationMs": 180
+        }
+      ]
+    },
+    {
       "id": "noticeboard",
       "label": "noticeboard",
       "x": 349,
       "y": 108,
-      "width": 37,
-      "height": 75,
+      "width": 35,
+      "height": 73,
       "zIndex": 2,
       "interactive": false,
       "defaultState": "default",
@@ -455,10 +531,10 @@
     {
       "id": "supply-box",
       "label": "supply-box",
-      "x": 285,
+      "x": 286,
       "y": 265,
-      "width": 53,
-      "height": 47,
+      "width": 50,
+      "height": 44,
       "zIndex": 2,
       "interactive": false,
       "defaultState": "default",

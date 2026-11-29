@@ -38,12 +38,14 @@ The editable master is [`artwork/study/room/study-master.aseprite`](artwork/stud
 Layer groups:
 
 - `00_room_base` — stone wall, dressed stone plinth (`y=292..301`), and one-point perspective stone floor (`y=302..359`).
-- `05_floor_light` — dark gothic room ambient/contact AO (`prop_room_ambient`), cool floor shade, brick-aware lantern glow and perspective window sunlight, beneath the furniture.
-- `10_beyond` / `20_furniture` — mountain-valley & floating-citadel window view, frame, door, chalkboard, static iron wall lantern housing, desk, computer, book, chair, bookcase, noticeboard and supply box.
+- `05_atmosphere` — dark gothic cool room ambient and furniture contact AO (`prop_room_ambient`, `prop_floor_shade`), cleanly separated from directional lights.
+- `08_back_light` — brick-aware lantern glow (`prop_wall_lamp_glow`), sunlit window wall bounce (`prop_window_bounce`), and perspective window sunlight (`prop_window_light`), beneath the furniture.
+- `10_beyond` / `20_furniture` — mountain-valley & floating-citadel window view, plus pure-material frame, door, chalkboard, static iron wall lantern housing, desk, computer, book, chair, gothic bookcase (crown, scrolls, vial, tetrahedron), noticeboard and supply box.
 - `30_chalkboard` — the chalk diagram.
 - `35_notice_papers` — three pinned notes; layer name is the title, **User Data** is the text.
 - `40_lights_and_screens` — separate four-frame lantern flame (`prop_wall_lamp_flame`) and monitor pulse (`prop_monitor_pulse`).
-- `99_hotspot_mask` — hidden 640×360 six-colour mask; its colours must match `SECTION_SPECS` in [`scripts/export-study.lua`](scripts/export-study.lua).
+- `45_front_light` / `50_atmosphere_fg` — Z-buffered directional rim light over furniture (`prop_lamp_rim`, `prop_window_rim`) and corner foreground mood shade (`prop_mood_shade`), kept independent from furniture materials for easy atmosphere switching.
+- `99_hotspot_mask` — fallback colour mask; `art:export` automatically derives `hotspots.png` from live furniture layer alphas so moving furniture in Aseprite moves its hit mask automatically.
 
 After editing layers in Aseprite, run:
 
@@ -53,13 +55,13 @@ npm.cmd run art:export
 
 This invokes Aseprite CLI ([`scripts/export-study.mjs`](scripts/export-study.mjs)) to export the 3× room base, trim and export all static/animated props to `public/art/study/props/`, export 3× extension tiles (`tiles/`) and pixel UI frames (`ui/`), keep `hotspots.png` at 640×360, and regenerate [`src/study-scene.json`](src/study-scene.json).
 
-To rebuild the master from source, run:
+To sync hand-edited pixels and moved coordinates from `study-master.aseprite` back into [`artwork/study/room/props/`](artwork/study/room/props/) and [`artwork/study/room/layout.json`](artwork/study/room/layout.json), run:
 
 ```powershell
-npm.cmd run art:init
+npm.cmd run art:sync
 ```
 
-`npm.cmd run art:repave` re-paves `room-base.png` and the continuous perspective extension bands (`side-left.png`, `side-right.png`, `floor-bottom-tile.png`) from the 1× tile sources in [`artwork/study/room/tiles/`](artwork/study/room/tiles/) before rebuilding. Use `art:export` for edits made directly in the master; `art:init` overwrites the master from the source assets.
+`npm.cmd run art:repave` re-paves `room-base.png` and the continuous perspective extension bands (`side-left.png`, `side-right.png`, `floor-bottom-tile.png`) from [`artwork/study/room/tiles/`](artwork/study/room/tiles/) and updates **only** `00_room_base` inside `study-master.aseprite` without touching any hand-edited furniture or light layers. `npm.cmd run art:init` rebuilds the master from `props/` + `layout.json` and exports.
 
 To rearrange the bookcase, expand `20_furniture/prop_bookcase`. Each of its four shelves has a board and movable book groups built from the same [upright, leaning and stacked books](artwork/study/room/props/bookcase/). The whole cabinet exports as one `props/bookcase.png`; the brass tetrahedron lives in `shelf_3`.
 

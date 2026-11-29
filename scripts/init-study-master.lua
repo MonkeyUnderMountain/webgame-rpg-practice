@@ -28,6 +28,49 @@ local FRAME_DURATION = 0.18
 -- 为上方顶栏与拱窗顶腾出充足砖墙留白。
 local SHIFT_Y = 24
 
+-- 读取可选的 artwork/study/room/layout.json（由 npm.cmd run art:sync 自动从母版回写），
+-- 使得你在 Aseprite 中手动挪动过的坐标在重建母版时也能完整保留！
+local layoutPos = {}
+local layoutNotices = nil
+local layoutCustom = {}
+do
+  local lf = io.open("artwork/study/room/layout.json", "r")
+  if lf then
+    local raw = lf:read("*a")
+    lf:close()
+    local posBlock = raw:match('"positions"%s*:%s*(%b{})')
+    if posBlock then
+      for id, x, y in posBlock:gmatch('"([^"]+)"%s*:%s*{%s*"x"%s*:%s*(%-?%d+)%s*,%s*"y"%s*:%s*(%-?%d+)%s*}') do
+        layoutPos[id] = { x = tonumber(x), y = tonumber(y) }
+      end
+    end
+    local noticeBlock = raw:match('"notices"%s*:%s*(%b[])')
+    if noticeBlock then
+      local parsed = {}
+      for title, text, x, y in noticeBlock:gmatch('{%s*"title"%s*:%s*"(.-)"%s*,%s*"text"%s*:%s*"(.-)"%s*,%s*"x"%s*:%s*(%-?%d+)%s*,%s*"y"%s*:%s*(%-?%d+)%s*}') do
+        local function unesc(s)
+          return s:gsub('\\u(%x%x%x%x)', function(h) return string.char(tonumber(h, 16)) end):gsub('\\"', '"'):gsub('\\\\', '\\')
+        end
+        table.insert(parsed, { title = unesc(title), text = unesc(text), x = tonumber(x), y = tonumber(y) })
+      end
+      if #parsed > 0 then layoutNotices = parsed end
+    end
+    local customBlock = raw:match('"customProps"%s*:%s*(%b[])')
+    if customBlock then
+      for layer, file, group, x, y in customBlock:gmatch('{%s*"layer"%s*:%s*"([^"]+)"%s*,%s*"file"%s*:%s*"([^"]+)"%s*,%s*"group"%s*:%s*"([^"]+)"%s*,%s*"x"%s*:%s*(%-?%d+)%s*,%s*"y"%s*:%s*(%-?%d+)%s*}') do
+        table.insert(layoutCustom, { layer = layer, file = file, group = group, x = tonumber(x), y = tonumber(y) })
+      end
+    end
+    print("[study] Loaded saved coordinates from artwork/study/room/layout.json")
+  end
+end
+
+local function posOf(id, defaultX, defaultY)
+  local p = layoutPos[id]
+  if p then return p.x, p.y end
+  return defaultX, defaultY
+end
+
 local rgba = app.pixelColor.rgba
 local rgbaA = app.pixelColor.rgbaA
 
@@ -110,42 +153,67 @@ local baseLayer = master.layers[1]
 baseLayer.name = "00_room_base"
 fillLinkedFrames(baseLayer, baseImg, Point(0, 0))
 
-local floorLight = master:newGroup()
-floorLight.name = "05_floor_light"
--- 先铺暗黑哥特环境压暗与家具接触阴影，再铺地面冷影、壁灯暖光，最后放窗光；均不遮住家具。
-addStaticProp(floorLight, "prop_room_ambient", "room-ambient.png", 0, 0)
-addStaticProp(floorLight, "prop_floor_shade", "floor-shade.png", 0, 277 + SHIFT_Y)
-addStaticProp(floorLight, "prop_wall_lamp_glow", "wall-lamp-glow.png", 46, 76 + SHIFT_Y)
+-- 1b. 氛围压暗与接触阴影层（纯暗黑哥特冷影与家具 AO，不含彩色光源）
+local atmoGroup = master:newGroup()
+atmoGroup.name = "05_atmosphere"
+local ax, ay = posOf("room-ambient", 0, 0)
+addStaticProp(atmoGroup, "prop_room_ambient", "room-ambient.png", ax, ay)
+local fsx, fsy = posOf("floor-shade", 0, 277 + SHIFT_Y)
+addStaticProp(atmoGroup, "prop_floor_shade", "floor-shade.png", fsx, fsy)
+
+-- 1c. 墙地背光层（压在家具下方：壁灯暖光、窗周砖面日光漫反射、透视地面窗光）
+local backLight = master:newGroup()
+backLight.name = "08_back_light"
+local wlgx, wlgy = posOf("wall-lamp-glow", 46, 76 + SHIFT_Y)
+addStaticProp(backLight, "prop_wall_lamp_glow", "wall-lamp-glow.png", wlgx, wlgy)
+local wbx, wby = posOf("window-bounce", 370, 18)
+addStaticProp(backLight, "prop_window_bounce", "window-bounce.png", wbx, wby)
 -- 两个尖拱和顶部小窗沿一点透视投向右前方；窗台投在后沿，窗顶投在前沿。
-addStaticProp(floorLight, "prop_window_light", "window-light.png", 416, 278 + SHIFT_Y)
+local wlx, wly = posOf("window-light", 416, 278 + SHIFT_Y)
+addStaticProp(backLight, "prop_window_light", "window-light.png", wlx, wly)
 
 -- 2. 窗外风景层
 local beyondGroup = master:newGroup()
 beyondGroup.name = "10_beyond"
-addStaticProp(beyondGroup, "prop_window_view", "window-view.png", 418, 24 + SHIFT_Y)
+local wvx, wvy = posOf("window-view", 418, 24 + SHIFT_Y)
+addStaticProp(beyondGroup, "prop_window_view", "window-view.png", wvx, wvy)
 
 -- 3. 静态家具层（便于独立调节位置、自动 Alpha 描边、补全后方砖墙）
 local furnitureGroup = master:newGroup()
 furnitureGroup.name = "20_furniture"
-addStaticProp(furnitureGroup, "prop_window_frame", "window-frame.png", 399, 5 + SHIFT_Y)
-addStaticProp(furnitureGroup, "prop_door", "door.png", 4, 66 + SHIFT_Y)
-addStaticProp(furnitureGroup, "prop_chalkboard_frame", "chalkboard-frame.png", 132, 76 + SHIFT_Y)
-addStaticProp(furnitureGroup, "prop_noticeboard", "noticeboard.png", 349, 84 + SHIFT_Y)
-addStaticProp(furnitureGroup, "prop_supply_box", "supply-box.png", 285, 240 + SHIFT_Y)
+local wfx, wfy = posOf("window-frame", 399, 5 + SHIFT_Y)
+local doorX, doorY = posOf("door", 4, 66 + SHIFT_Y)
+local cbX, cbY = posOf("chalkboard-frame", 132, 76 + SHIFT_Y)
+local nbX, nbY = posOf("noticeboard", 349, 84 + SHIFT_Y)
+local sbX, sbY = posOf("supply-box", 285, 240 + SHIFT_Y)
+local lampX, lampY = posOf("wall-lamp", 111, 103 + SHIFT_Y)
+local deskX, deskY = posOf("desk", 338, 216 + SHIFT_Y)
+local compX, compY = posOf("computer", 362, 173 + SHIFT_Y)
+local bookX, bookY = posOf("book", 456, 214 + SHIFT_Y)
+local chairX, chairY = posOf("desk-chair", 365, 216 + SHIFT_Y)
+
+addStaticProp(furnitureGroup, "prop_window_frame", "window-frame.png", wfx, wfy)
+addStaticProp(furnitureGroup, "prop_door", "door.png", doorX, doorY)
+addStaticProp(furnitureGroup, "prop_chalkboard_frame", "chalkboard-frame.png", cbX, cbY)
+addStaticProp(furnitureGroup, "prop_noticeboard", "noticeboard.png", nbX, nbY)
+addStaticProp(furnitureGroup, "prop_supply_box", "supply-box.png", sbX, sbY)
 -- 静态铁艺灯壳（永远 1 帧不动，避免精灵图平移造成亚像素微抖）
-addStaticProp(furnitureGroup, "prop_wall_lamp", "wall-lamp.png", 111, 103 + SHIFT_Y)
-addStaticProp(furnitureGroup, "prop_desk", "desk.png", 338, 216 + SHIFT_Y)
-addStaticProp(furnitureGroup, "prop_computer", "computer.png", 362, 173 + SHIFT_Y)
-addStaticProp(furnitureGroup, "prop_book", "book.png", 456, 214 + SHIFT_Y)
-addStaticProp(furnitureGroup, "prop_desk_chair", "desk-chair.png", 365, 216 + SHIFT_Y)
+addStaticProp(furnitureGroup, "prop_wall_lamp", "wall-lamp.png", lampX, lampY)
+addStaticProp(furnitureGroup, "prop_desk", "desk.png", deskX, deskY)
+addStaticProp(furnitureGroup, "prop_computer", "computer.png", compX, compY)
+addStaticProp(furnitureGroup, "prop_book", "book.png", bookX, bookY)
+addStaticProp(furnitureGroup, "prop_desk_chair", "desk-chair.png", chairX, chairY)
 local bookcase = master:newGroup()
 bookcase.name = "prop_bookcase"
 bookcase.parent = furnitureGroup
-local caseX, caseY = 544, 71 + SHIFT_Y
-addStaticProp(bookcase, "frame", "bookcase/frame.png", caseX, caseY)
+-- 书柜层板按柜底锚定（bottom - 160），因此无论柜顶雕花加高或精修，四层层板始终稳贴柜腔
+local caseX, caseY = posOf("bookcase", 544, 84)
+local caseFrameImg = Image{ fromFile = propDir .. "bookcase/frame.png" }
+local caseBottom = caseY + caseFrameImg.height
+addStaticImage(bookcase, "frame", caseFrameImg, caseX, caseY)
 
 local parts = {}
-for _, name in ipairs({ "shelf", "upright", "leaning", "stack" }) do
+for _, name in ipairs({ "shelf", "upright", "leaning", "stack", "scrolls" }) do
   parts[name] = Image{ fromFile = propDir .. "bookcase/" .. name .. ".png" }
 end
 -- 每组书按底边对齐同一块层板。横向偏移量相对柜体，无需重画即可重新排列。
@@ -153,13 +221,13 @@ local shelves = {
   { { "upright", 11 }, { "upright", 40 } },
   { { "upright", 12 }, { "leaning", 40 } },
   { { "stack", 12 } },
-  { { "stack", 12 }, { "upright", 44 } },
+  { { "scrolls", 13 } },
 }
 for row, books in ipairs(shelves) do
   local tier = master:newGroup()
   tier.name = "shelf_" .. row
   tier.parent = bookcase
-  local y = caseY + 52 + (row - 1) * 46
+  local y = (caseBottom - 160) + (row - 1) * 46
   addStaticImage(tier, "board", parts.shelf, caseX + 10, y)
   for i, book in ipairs(books) do
     local kind, x = book[1], book[2]
@@ -167,15 +235,18 @@ for row, books in ipairs(shelves) do
     addStaticImage(tier, kind .. "_" .. i, image, caseX + x, y + 2 - image.height)
   end
   if row == 3 then
+    local vial = Image{ fromFile = propDir .. "bookcase/vial.png" }
+    addStaticImage(tier, "vial", vial, caseX + 46, y + 2 - vial.height)
     local ornament = Image{ fromFile = propDir .. "tetrahedron.png" }
-    addStaticImage(tier, "tetrahedron", ornament, caseX + 53, y + 2 - ornament.height)
+    addStaticImage(tier, "tetrahedron", ornament, caseX + 55, y + 2 - ornament.height)
   end
 end
 
 -- 4. 黑板粉笔图
 local chalkGroup = master:newGroup()
 chalkGroup.name = "30_chalkboard"
-addStaticProp(chalkGroup, "prop_chalkboard_d1", "chalk-diagram.png", 157, 91 + SHIFT_Y)
+local cdX, cdY = posOf("chalkboard-d1", 157, 91 + SHIFT_Y)
+addStaticProp(chalkGroup, "prop_chalkboard_d1", "chalk-diagram.png", cdX, cdY)
 
 -- 便签共用纸片原稿。复制图层后，图层名即标题，User Data 文本即正文。
 local papers = master:newGroup()
@@ -185,9 +256,15 @@ local function pinNote(title, text, x, y)
   local layer = addStaticImage(papers, title, paperImage, x, y)
   layer.data = text
 end
-pinNote("On the board", "Join either end of a diameter to a third point on the circle. The angle at that point is a right angle.", 355, 93 + SHIFT_Y)
-pinNote("Reading marker", "The open book is at the triangle diagram. Compare it with the construction on the slate.", 365, 113 + SHIFT_Y)
-pinNote("Spare supplies", "Find the rolled plans, file folder and spare cable in the box beside the desk.", 356, 134 + SHIFT_Y)
+if layoutNotices then
+  for _, n in ipairs(layoutNotices) do
+    pinNote(n.title, n.text, n.x, n.y)
+  end
+else
+  pinNote("On the board", "Join either end of a diameter to a third point on the circle. The angle at that point is a right angle.", 355, 93 + SHIFT_Y)
+  pinNote("Reading marker", "The open book is at the triangle diagram. Compare it with the construction on the slate.", 365, 113 + SHIFT_Y)
+  pinNote("Spare supplies", "Find the rolled plans, file folder and spare cable in the box beside the desk.", 356, 134 + SHIFT_Y)
+end
 
 -- 5. 动态光源与屏幕
 local lightsGroup = master:newGroup()
@@ -196,13 +273,47 @@ local pulses = {}
 for i = 1, NUM_FRAMES do
   pulses[i] = Image{ fromFile = propDir .. "monitor-pulse-" .. i .. ".png" }
 end
-addAnimatedImages(lightsGroup, "prop_monitor_pulse", pulses, 362, 173 + SHIFT_Y)
+local mpX, mpY = posOf("monitor-pulse", 362, 173 + SHIFT_Y)
+addAnimatedImages(lightsGroup, "prop_monitor_pulse", pulses, mpX, mpY)
 local lampFlames = {}
 for i = 1, NUM_FRAMES do
   lampFlames[i] = Image{ fromFile = propDir .. "wall-lamp-flame-" .. i .. ".png" }
 end
 -- 原来火苗贴在灯壳内部偏移 (4, 12)，所以世界坐标是 (111 + 4, 103 + SHIFT_Y + 12)
-addAnimatedImages(lightsGroup, "prop_wall_lamp_flame", lampFlames, 115, 115 + SHIFT_Y)
+local lfX, lfY = posOf("wall-lamp-flame", 115, 115 + SHIFT_Y)
+addAnimatedImages(lightsGroup, "prop_wall_lamp_flame", lampFlames, lfX, lfY)
+
+-- 5b. 家具前景受光层（完全独立于家具固有材质，方便后续按晴天/黄昏/星空切换氛围）
+local frontLight = master:newGroup()
+frontLight.name = "45_front_light"
+local lrX, lrY = posOf("lamp-rim", 74, 100)
+local wrX, wrY = posOf("window-rim", 348, 29)
+addStaticProp(frontLight, "prop_lamp_rim", "lamp-rim.png", lrX, lrY)
+addStaticProp(frontLight, "prop_window_rim", "window-rim.png", wrX, wrY)
+
+-- 5c. 家具前景氛围层（将角落家具融入同源暗黑哥特环境深度，与 05_atmosphere 联动切换）
+local atmoFg = master:newGroup()
+atmoFg.name = "50_atmosphere_fg"
+local msX, msY = posOf("mood-shade", 0, 0)
+addStaticProp(atmoFg, "prop_mood_shade", "mood-shade.png", msX, msY)
+
+-- 恢复 layout.json 中记录的用户自定义 prop_* 图层
+local groupsByName = {
+  ["05_atmosphere"] = atmoGroup,
+  ["08_back_light"] = backLight,
+  ["10_beyond"] = beyondGroup,
+  ["20_furniture"] = furnitureGroup,
+  ["30_chalkboard"] = chalkGroup,
+  ["40_lights_and_screens"] = lightsGroup,
+  ["45_front_light"] = frontLight,
+  ["50_atmosphere_fg"] = atmoFg,
+}
+for _, cp in ipairs(layoutCustom) do
+  local grp = groupsByName[cp.group] or furnitureGroup
+  if app.fs.isFile(propDir .. cp.file) then
+    addStaticProp(grp, cp.layer, cp.file, cp.x, cp.y)
+  end
+end
 
 -- 6. 六大栏目颜色掩膜（默认隐藏）
 -- 掩膜直接从物件的 Alpha 轮廓生成，确保命中区贴着门、黑板、公告板、书柜、
@@ -214,12 +325,12 @@ maskLayer.isContinuous = true
 local maskImg = makeEmptyImg()
 
 local sectionMasks = {
-  { color = { 58, 215, 255 }, images = { { 349, 84 + SHIFT_Y, "noticeboard.png" } } },              -- News
-  { color = { 89, 226, 138 }, images = { { 132, 76 + SHIFT_Y, "chalkboard-frame.png" } } },         -- Research
-  { color = { 255, 210, 122 }, images = { { 338, 216 + SHIFT_Y, "desk.png" }, { 365, 216 + SHIFT_Y, "desk-chair.png" } } }, -- About
-  { color = { 255, 154, 120 }, images = { { 544, 71 + SHIFT_Y, "bookcase/frame.png" } } },          -- Notes
-  { color = { 214, 140, 255 }, images = { { 285, 240 + SHIFT_Y, "supply-box.png" } } },             -- Side quests
-  { color = { 255, 122, 168 }, images = { { 4, 66 + SHIFT_Y, "door.png" } } },                      -- Look outside
+  { color = { 58, 215, 255 }, images = { { nbX, nbY, "noticeboard.png" } } },                      -- News
+  { color = { 89, 226, 138 }, images = { { cbX, cbY, "chalkboard-frame.png" } } },                 -- Research
+  { color = { 255, 210, 122 }, images = { { deskX, deskY, "desk.png" }, { chairX, chairY, "desk-chair.png" } } }, -- About
+  { color = { 255, 154, 120 }, images = { { caseX, caseY, "bookcase/frame.png" } } },              -- Notes
+  { color = { 214, 140, 255 }, images = { { sbX, sbY, "supply-box.png" } } },                      -- Side quests
+  { color = { 255, 122, 168 }, images = { { doorX, doorY, "door.png" } } },                        -- Look outside
 }
 
 for _, section in ipairs(sectionMasks) do
