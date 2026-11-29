@@ -153,6 +153,12 @@ local baseLayer = master.layers[1]
 baseLayer.name = "00_room_base"
 fillLinkedFrames(baseLayer, baseImg, Point(0, 0))
 
+-- 1a. 地面织物/装饰层（位于石地之上、氛围阴影与壁灯光之下，自然承接真实地面阴影与反光）
+local floorDecorGroup = master:newGroup()
+floorDecorGroup.name = "02_floor_decor"
+local rgx, rgy = posOf("rug", 91, 306)
+addStaticProp(floorDecorGroup, "prop_rug", "rug.png", rgx, rgy)
+
 -- 1b. 氛围压暗与接触阴影层（纯暗黑哥特冷影与家具 AO，不含彩色光源）
 local atmoGroup = master:newGroup()
 atmoGroup.name = "05_atmosphere"
@@ -190,6 +196,10 @@ local lampX, lampY = posOf("wall-lamp", 111, 103 + SHIFT_Y)
 local deskX, deskY = posOf("desk", 338, 216 + SHIFT_Y)
 local compX, compY = posOf("computer", 362, 173 + SHIFT_Y)
 local bookX, bookY = posOf("book", 456, 214 + SHIFT_Y)
+local swordX, swordY = posOf("greatsword", 148, 227)
+local staffX, staffY = posOf("staff", 256, 227)
+local inkX, inkY = posOf("inkwell", 442, 229)
+local standX, standY = posOf("crystal-stand", 515, 240)
 local chairX, chairY = posOf("desk-chair", 365, 216 + SHIFT_Y)
 
 addStaticProp(furnitureGroup, "prop_window_frame", "window-frame.png", wfx, wfy)
@@ -199,9 +209,13 @@ addStaticProp(furnitureGroup, "prop_noticeboard", "noticeboard.png", nbX, nbY)
 addStaticProp(furnitureGroup, "prop_supply_box", "supply-box.png", sbX, sbY)
 -- 静态铁艺灯壳（永远 1 帧不动，避免精灵图平移造成亚像素微抖）
 addStaticProp(furnitureGroup, "prop_wall_lamp", "wall-lamp.png", lampX, lampY)
+addStaticProp(furnitureGroup, "prop_greatsword", "greatsword.png", swordX, swordY)
+addStaticProp(furnitureGroup, "prop_staff", "staff.png", staffX, staffY)
 addStaticProp(furnitureGroup, "prop_desk", "desk.png", deskX, deskY)
 addStaticProp(furnitureGroup, "prop_computer", "computer.png", compX, compY)
 addStaticProp(furnitureGroup, "prop_book", "book.png", bookX, bookY)
+addStaticProp(furnitureGroup, "prop_inkwell", "inkwell.png", inkX, inkY)
+addStaticProp(furnitureGroup, "prop_crystal_stand", "crystal-stand.png", standX, standY)
 addStaticProp(furnitureGroup, "prop_desk_chair", "desk-chair.png", chairX, chairY)
 local bookcase = master:newGroup()
 bookcase.name = "prop_bookcase"
@@ -282,14 +296,22 @@ end
 -- 原来火苗贴在灯壳内部偏移 (4, 12)，所以世界坐标是 (111 + 4, 103 + SHIFT_Y + 12)
 local lfX, lfY = posOf("wall-lamp-flame", 115, 115 + SHIFT_Y)
 addAnimatedImages(lightsGroup, "prop_wall_lamp_flame", lampFlames, lfX, lfY)
+local crystalFrames = {}
+for i = 1, NUM_FRAMES do
+  crystalFrames[i] = Image{ fromFile = propDir .. "crystal-float-" .. i .. ".png" }
+end
+local cfX, cfY = posOf("crystal-float", 515, 216)
+addAnimatedImages(lightsGroup, "prop_crystal_float", crystalFrames, cfX, cfY)
 
 -- 5b. 家具前景受光层（完全独立于家具固有材质，方便后续按晴天/黄昏/星空切换氛围）
 local frontLight = master:newGroup()
 frontLight.name = "45_front_light"
 local lrX, lrY = posOf("lamp-rim", 74, 100)
 local wrX, wrY = posOf("window-rim", 348, 29)
+local cgX, cgY = posOf("crystal-glow", 0, 0)
 addStaticProp(frontLight, "prop_lamp_rim", "lamp-rim.png", lrX, lrY)
 addStaticProp(frontLight, "prop_window_rim", "window-rim.png", wrX, wrY)
+addStaticProp(frontLight, "prop_crystal_glow", "crystal-glow.png", cgX, cgY)
 
 -- 5c. 家具前景氛围层（将角落家具融入同源暗黑哥特环境深度，与 05_atmosphere 联动切换）
 local atmoFg = master:newGroup()
@@ -299,6 +321,7 @@ addStaticProp(atmoFg, "prop_mood_shade", "mood-shade.png", msX, msY)
 
 -- 恢复 layout.json 中记录的用户自定义 prop_* 图层
 local groupsByName = {
+  ["02_floor_decor"] = floorDecorGroup,
   ["05_atmosphere"] = atmoGroup,
   ["08_back_light"] = backLight,
   ["10_beyond"] = beyondGroup,

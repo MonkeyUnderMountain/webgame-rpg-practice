@@ -26,6 +26,16 @@ local room = {
   manifestPath = "src/study-scene.json",
   props = {
     {
+      id = "rug",
+      label = "Worn Tapestry Rug",
+      zIndex = 0,
+      interactive = false,
+      defaultState = "default",
+      states = {
+        { id = "default", layer = "prop_rug", file = "rug.png" },
+      },
+    },
+    {
       id = "room-ambient",
       label = "Room Ambient",
       zIndex = 0,
@@ -146,6 +156,46 @@ local room = {
       },
     },
     {
+      id = "greatsword",
+      label = "Gothic Greatsword",
+      zIndex = 2,
+      interactive = false,
+      defaultState = "default",
+      states = {
+        { id = "default", layer = "prop_greatsword", file = "greatsword.png" },
+      },
+    },
+    {
+      id = "staff",
+      label = "Glintstone Staff",
+      zIndex = 2,
+      interactive = false,
+      defaultState = "default",
+      states = {
+        { id = "default", layer = "prop_staff", file = "staff.png" },
+      },
+    },
+    {
+      id = "inkwell",
+      label = "Inkwell and Quill",
+      zIndex = 3,
+      interactive = false,
+      defaultState = "default",
+      states = {
+        { id = "default", layer = "prop_inkwell", file = "inkwell.png" },
+      },
+    },
+    {
+      id = "crystal-stand",
+      label = "Crystal Chalice",
+      zIndex = 3,
+      interactive = false,
+      defaultState = "default",
+      states = {
+        { id = "default", layer = "prop_crystal_stand", file = "crystal-stand.png" },
+      },
+    },
+    {
       id = "desk-chair",
       label = "Desk Chair",
       zIndex = 4,
@@ -206,6 +256,16 @@ local room = {
       },
     },
     {
+      id = "crystal-float",
+      label = "Floating Glintstone Crystal",
+      zIndex = 4,
+      interactive = false,
+      defaultState = "default",
+      states = {
+        { id = "default", layer = "prop_crystal_float", file = "crystal-float.png", durationMs = 520 },
+      },
+    },
+    {
       id = "lamp-rim",
       label = "Lantern Rim Light",
       zIndex = 5,
@@ -223,6 +283,16 @@ local room = {
       defaultState = "default",
       states = {
         { id = "default", layer = "prop_window_rim", file = "window-rim.png" },
+      },
+    },
+    {
+      id = "crystal-glow",
+      label = "Glintstone Glow",
+      zIndex = 5,
+      interactive = false,
+      defaultState = "default",
+      states = {
+        { id = "default", layer = "prop_crystal_glow", file = "crystal-glow.png" },
       },
     },
     {

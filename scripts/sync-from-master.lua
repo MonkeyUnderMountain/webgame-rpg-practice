@@ -81,6 +81,7 @@ end
 
 -- 固定映射的 1× 静态与多帧零件清单
 local SYNC_SPECS = {
+  { id = "rug",              layer = "prop_rug",              file = "rug.png" },
   -- 全宽氛围层保留完整 640px 宽度，供 pave-floor.lua 采样左右边缘列 (x=0, x=639)
   { id = "room-ambient",     layer = "prop_room_ambient",     file = "room-ambient.png",     fixedBox = { x = 0, y = 0, width = 640, height = 302 } },
   { id = "floor-shade",      layer = "prop_floor_shade",      file = "floor-shade.png",      fixedBox = { x = 0, y = 301, width = 640, height = 59 } },
@@ -97,14 +98,20 @@ local SYNC_SPECS = {
   { id = "desk",             layer = "prop_desk",             file = "desk.png" },
   { id = "computer",         layer = "prop_computer",         file = "computer.png" },
   { id = "book",             layer = "prop_book",             file = "book.png" },
+  { id = "greatsword",       layer = "prop_greatsword",       file = "greatsword.png" },
+  { id = "staff",            layer = "prop_staff",            file = "staff.png" },
+  { id = "inkwell",          layer = "prop_inkwell",          file = "inkwell.png" },
+  { id = "crystal-stand",    layer = "prop_crystal_stand",    file = "crystal-stand.png" },
   { id = "desk-chair",       layer = "prop_desk_chair",       file = "desk-chair.png" },
   { id = "chalkboard-d1",    layer = "prop_chalkboard_d1",    file = "chalk-diagram.png" },
   { id = "lamp-rim",         layer = "prop_lamp_rim",         file = "lamp-rim.png" },
   { id = "window-rim",       layer = "prop_window_rim",       file = "window-rim.png" },
+  { id = "crystal-glow",     layer = "prop_crystal_glow",     file = "crystal-glow.png" },
   { id = "mood-shade",       layer = "prop_mood_shade",       file = "mood-shade.png" },
   -- 多帧动画层：按联合包围盒导出全部 4 帧
   { id = "monitor-pulse",    layer = "prop_monitor_pulse",    prefix = "monitor-pulse-",    animated = true },
   { id = "wall-lamp-flame",  layer = "prop_wall_lamp_flame",  prefix = "wall-lamp-flame-",  animated = true },
+  { id = "crystal-float",    layer = "prop_crystal_float",    prefix = "crystal-float-",    animated = true },
 }
 
 local knownLayerNames = {
