@@ -196,11 +196,11 @@ local lampX, lampY = posOf("wall-lamp", 111, 103 + SHIFT_Y)
 local deskX, deskY = posOf("desk", 338, 216 + SHIFT_Y)
 local compX, compY = posOf("computer", 362, 173 + SHIFT_Y)
 local bookX, bookY = posOf("book", 456, 214 + SHIFT_Y)
-local swordX, swordY = posOf("greatsword", 148, 227)
-local staffX, staffY = posOf("staff", 256, 227)
-local inkX, inkY = posOf("inkwell", 442, 229)
-local standX, standY = posOf("crystal-stand", 515, 240)
-local chairX, chairY = posOf("desk-chair", 365, 216 + SHIFT_Y)
+local swordX, swordY = posOf("greatsword", 148, 214)
+local staffX, staffY = posOf("staff", 262, 224)
+local inkX, inkY = posOf("inkwell", 507, 230)
+local standX, standY = posOf("crystal-stand", 599, 231)
+local chairX, chairY = posOf("desk-chair", 359, 251)
 
 addStaticProp(furnitureGroup, "prop_window_frame", "window-frame.png", wfx, wfy)
 addStaticProp(furnitureGroup, "prop_door", "door.png", doorX, doorY)
@@ -215,7 +215,6 @@ addStaticProp(furnitureGroup, "prop_desk", "desk.png", deskX, deskY)
 addStaticProp(furnitureGroup, "prop_computer", "computer.png", compX, compY)
 addStaticProp(furnitureGroup, "prop_book", "book.png", bookX, bookY)
 addStaticProp(furnitureGroup, "prop_inkwell", "inkwell.png", inkX, inkY)
-addStaticProp(furnitureGroup, "prop_crystal_stand", "crystal-stand.png", standX, standY)
 addStaticProp(furnitureGroup, "prop_desk_chair", "desk-chair.png", chairX, chairY)
 local bookcase = master:newGroup()
 bookcase.name = "prop_bookcase"
@@ -249,12 +248,13 @@ for row, books in ipairs(shelves) do
     addStaticImage(tier, kind .. "_" .. i, image, caseX + x, y + 2 - image.height)
   end
   if row == 3 then
-    local vial = Image{ fromFile = propDir .. "bookcase/vial.png" }
-    addStaticImage(tier, "vial", vial, caseX + 46, y + 2 - vial.height)
     local ornament = Image{ fromFile = propDir .. "tetrahedron.png" }
-    addStaticImage(tier, "tetrahedron", ornament, caseX + 55, y + 2 - ornament.height)
+    -- 放在第三层叠放的平装古籍正上方，把右侧暗木格让给悬浮青蓝辉石水晶！
+    addStaticImage(tier, "tetrahedron", ornament, caseX + 19, y + 2 - parts.stack.height + 3 - ornament.height)
   end
 end
+-- 水晶底座放在 prop_bookcase 之后，保证在 Aseprite 合成图里稳稳呈现在第 3 层书架木格前方
+addStaticProp(furnitureGroup, "prop_crystal_stand", "crystal-stand.png", standX, standY)
 
 -- 4. 黑板粉笔图
 local chalkGroup = master:newGroup()
@@ -300,7 +300,7 @@ local crystalFrames = {}
 for i = 1, NUM_FRAMES do
   crystalFrames[i] = Image{ fromFile = propDir .. "crystal-float-" .. i .. ".png" }
 end
-local cfX, cfY = posOf("crystal-float", 515, 216)
+local cfX, cfY = posOf("crystal-float", 598, 209)
 addAnimatedImages(lightsGroup, "prop_crystal_float", crystalFrames, cfX, cfY)
 
 -- 5b. 家具前景受光层（完全独立于家具固有材质，方便后续按晴天/黄昏/星空切换氛围）

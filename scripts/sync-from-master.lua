@@ -163,7 +163,6 @@ if bookcaseGroup and bookcaseGroup.isGroup then
   end
   local extraBookcaseParts = {
     { name = "scrolls_1",   file = "bookcase/scrolls.png" },
-    { name = "vial",        file = "bookcase/vial.png" },
     { name = "tetrahedron", file = "tetrahedron.png" },
   }
   for _, ep in ipairs(extraBookcaseParts) do
