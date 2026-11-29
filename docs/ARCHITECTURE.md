@@ -18,7 +18,7 @@ artwork/study/room/study-master.aseprite (640×360, 4 帧循环时间轴，纯�
   ├──► public/art/study/study.png        (3× 导出：1920×1080 书房底图)
   ├──► public/art/study/preview.png      (3× 导出：1920×1080 含全部可见家具与光影的完整合成预览图，用于 og:image)
   ├──► public/art/study/hotspots.png     (1× 导出：640×360 按家具实时 Alpha 自动生成的六栏目颜色掩膜)
-  ├──► public/art/study/props/*.png      (3× 导出：33 个模块化零件，含地毯、氛围/光影与 3 处独立 4 帧微动画)
+  ├──► public/art/study/props/*.png      (3× 导出：32 个模块化零件，含地毯、氛围/光影、多状态黑板图、交互黑板擦与 3 处独立 4 帧微动画)
   ├──► public/art/study/tiles/*.png      (3× 导出：四周无缝扩屏延展图)
   ├──► public/art/study/ui/*.png         (3× 导出：九宫格像素弹窗框、关闭按钮与悬浮标签框)
   └──► src/study-scene.json              (自动计算的 640×360 坐标、延展图尺寸、帧率与交互清单)
@@ -34,12 +34,12 @@ artwork/study/room/study-master.aseprite (640×360, 4 帧循环时间轴，纯�
 2. [`src/main.ts`](../src/main.ts) 加载本地打包的像素字体（`Pixelify Sans` 500/600/700 负责标题与导航，`VT323` 负责正文与小号文字），并依次挂载：
    - `mountStudy()`：底图、四周延展带、模块化零件、SVG 描边和热点；
    - `mountMusic()`：背景音乐开关；
-   - `mountReadingPanel()`：五个学术栏目和三张便签；
+   - `mountReadingPanel()`：五个学术栏目和公告板便签；
    - `mountDoorDialog()`：门外风景弹窗。
 3. [`src/study.ts`](../src/study.ts) 读取 [`src/study-scene.json`](../src/study-scene.json)：
    - 核心画布按 640×360 逻辑坐标缩放，所有零件用百分比绝对定位；
    - 多帧零件使用横向 Sprite Sheet + CSS `steps(N)` 播放整数像素帧动画；
-   - 六栏目和三张便签共享同一个 SVG 青蓝轮廓层，悬停标签统一显示在物件正上方；
+   - 六栏目、便签与交互零件（如黑板擦）共享同一个 SVG 青蓝轮廓层，悬停标签统一显示在物件正上方；
    - 每次窗口尺寸变化时，将场景当前逻辑像素倍率按物理像素对齐并写入 CSS 变量 `--px`（`Math.round(scale * dpr) / dpr`，限制在 `2px–4px`），让所有 UI 像素边框与书房像素颗粒保持一致。
 
 ---
@@ -81,7 +81,7 @@ artwork/study/room/study-master.aseprite (640×360, 4 帧循环时间轴，纯�
 
 ---
 
-## 5. 六个栏目热点与便签
+## 5. 六个栏目热点、便签与可交互零件（含 `cycle-prop` 切换机制）
 
 [`scripts/export-study.lua`](../scripts/export-study.lua) 的 `SECTION_SPECS` 将六大栏目直接绑定到对应的可见家具图层，导出时**自动读取家具实时 Alpha 合成 640×360 `hotspots.png` 并计算包围盒**（因此在 Aseprite 中挪动家具后热点与描边自动跟随；`99_hotspot_mask` 仅作为缺图层时的回退备份）：
 
@@ -94,7 +94,33 @@ artwork/study/room/study-master.aseprite (640×360, 4 帧循环时间轴，纯�
 | Side quests | 桌边纸箱 | `prop_supply_box` |
 | Look outside | 木门 | `prop_door` |
 
-运行时用 `decodeMask()` 建立命中表，再用 Marching Squares 追踪外轮廓。三张便签则读取自身 PNG 的 `Alpha ≥ 16` 生成命中区和轮廓，叠在公告板之上（点便签读短文，点板面打开 News）。
+### 5.1 独立交互零件的 Alpha 叠压命中（便签 / 黑板擦 / 未来彩蛋）
+运行时先用 `decodeMask()` 从 `hotspots.png` 建立基础命中表 `baseMask`，再复制一份 `hitMask` 并通过 `stampInteractiveProps()` 把所有 `interactive: true` 的独立零件按 `priority` 顺序读取自身 PNG 的 `Alpha ≥ 16` 通道叠压上去（并用 Marching Squares 追踪其精确轮廓）：
+- **便签（`action.type === 'read-note'`，`priority: 15`）**：叠压在公告板局部区域之上，点便签读短文，点板面其余区域打开 `News`。
+- **黑板擦（`action.type === 'cycle-prop'`，`priority: 16`）**：叠压在黑板底槽左下角之上，点黑板擦切换黑板粉笔图，点黑板主体仍打开 `Research`。
+
+### 5.2 多状态零件（`cycle-prop`）运行时数据流与设计要点
+以黑板图（`chalkboard-diagram`）与黑板擦（`chalkboard-eraser`）为例，完整的点击切换链路如下：
+
+```text
+用户点击黑板擦区域
+  │
+  ▼ .study-hit-layer 接管指针事件 -> hitAt(x, y) 查表命中 "chalkboard-eraser"
+  │
+  ▼ activate("chalkboard-eraser") -> 触发对应隐藏 <button> 的 focus() 与 click()
+  │
+  ▼ click 监听器调用 cyclePropState("chalkboard-diagram")
+      ├─ 1. 状态轮转：(currentIndex + 1) % stateOrder.length，切换新旧 <img> 的 hidden 属性
+      ├─ 2. 持久记忆：将新的 stateId 写入 localStorage（键名 `study.prop.<id>`，包 try/catch 兼容隐私模式）
+      ├─ 3. 重播动效：移除 .is-redrawing -> `void propEl.offsetWidth` 强制重排 -> 重新挂上 .is-redrawing 触发 CSS `chalk-redraw` 擦除重绘动画
+      ├─ 4. 同步标签：updateCycleLabel() 把悬停提示与 aria-label 刷新为 `Wipe board (当前页/总页数)`
+      └─ 5. 焦点收尾：若 `hovered === spot.id`（鼠标点击），调用 `hotspot.blur()` 防止移开鼠标后标签滞留；键盘 Tab+Enter 时 `hovered` 为空，自动保留焦点便于连按切换
+```
+
+关键实现细节（[`src/study.ts`](../src/study.ts) & [`src/style.css`](../src/style.css)）：
+- **预挂载全状态零闪烁**：多状态零件的所有状态 `<img>` 在初始化时都会挂进同一个 `.study-prop` 容器（导出脚本已按联合包围盒统一尺寸与坐标），切换时只改 `hidden`，零网络抖动。
+- **初始化与 `localStorage` 校验**：挂载时优先读取 `localStorage` 中保存的 `stateId`，并校验它仍存在于当前 `stateOrder`（防止日后删减黑板图后越界或白屏），最终以 `activeStateId` 决定初始显示哪张图（而不是写死 `prop.defaultState`）。
+- **无障碍与减少动态效果**：`src/style.css` 末尾的 `@media (prefers-reduced-motion: reduce)` 会自动关闭 `.is-redrawing` 动效，切图本身仍正常工作。
 
 ---
 

@@ -58,9 +58,9 @@
 | `05_atmosphere` | **氛围（背）** | 暗黑哥特冷暗环境压暗与全屋墙地接触阴影（`prop_room_ambient`、`prop_floor_shade`），不含彩色光源 |
 | `08_back_light` | **光照（背）** | 墙地受光：砖面壁灯暖光+纯径向地面暖光（`prop_wall_lamp_glow`）、窗周砖面日光漫反射（`prop_window_bounce`）、透视地面窗光（`prop_window_light`） |
 | `10_beyond/prop_window_view` | 窗外远景 | 晴空、浮空尖塔城堡、雪山与绿谷河流（后续可按晴天/黄昏/星空切换） |
-| `20_furniture` | **纯净物品** | 纯固有材质的窗框、门、黑板框、公告板、纸箱、静态铁艺壁灯壳、横挂哥特大剑（含锻铁壁挂托架）、笔直落地铁座辉石法杖、书桌、电脑、古书、墨水瓶羽毛笔、转椅、哥特书柜（含顶冠/底层卷轴/第 3 层书顶黄铜四面体），以及书柜第 3 层的静态水晶杯座（`prop_crystal_stand`） |
-| `30_chalkboard/prop_chalkboard_d1` | 黑板内容 | 黑板上的 Thales 定理粉笔图（Step 2.4 将扩展多图状态） |
-| `35_notice_papers` | 可读便签 | 三张可读便签；图层名是标题，User Data 是正文 |
+| `20_furniture` | **纯净物品** | 纯固有材质的窗框、门、黑板框、独立可点击黑板擦（`prop_chalkboard_eraser`）、公告板、纸箱、静态铁艺壁灯壳、横挂哥特大剑（含锻铁壁挂托架）、笔直落地铁座辉石法杖、书桌、电脑、古书、墨水瓶羽毛笔、转椅、哥特书柜（含顶冠/底层卷轴/第 3 层书顶黄铜四面体），以及书柜第 3 层的静态水晶杯座（`prop_crystal_stand`） |
+| `30_chalkboard` | 黑板多图状态 | 多幅研究方向粉笔图：默认可见的 `prop_chalkboard_d1`（节点曲线爆破）与隐藏备选层 `prop_chalkboard_d2`（Poncelet 闭链）等；点击黑板擦循环切换 |
+| `35_notice_papers` | 可读便签 | 软木板上的可读便签（当前为 `Seminars`）；图层名是标题，User Data 是正文 |
 | `40_lights_and_screens` | 独立微动画 | 三处独立四帧微动效：壁灯火苗（`prop_wall_lamp_flame`，`280ms`）、书柜第 3 层悬浮八面体水晶（`prop_crystal_float`，`520ms`）与屏幕光点（`prop_monitor_pulse`，`900ms`） |
 | `45_front_light` | **光照（前）** | 家具前景受光高光（`prop_lamp_rim`、`prop_window_rim`、`prop_crystal_glow`，按 Z-Buffer 严格裁切遮挡） |
 | `50_atmosphere_fg` | **氛围（前）** | 角落家具同源暗黑哥特前景深影（`prop_mood_shade`，自动避开窗景、火苗、屏幕与书柜水晶暗格） |
@@ -107,11 +107,44 @@
    npm.cmd run art:init     # 从 props/ + layout.json 重新组装母版并导出
    ```
 
-### 便签、动画与书柜
+### 便签、动画、黑板多图与书柜
 
-- **便签**：打开 `35_notice_papers`，复制任意一张纸片的**整个图层**，在第 1 帧移到软木板上。图层名是标题，**Layer Properties → User Data** 是正文（支持换行和中文）；隐藏或删除图层即可取下。
+- **便签**：打开 `35_notice_papers`，复制任意一张纸片的**整个图层**，在第 1 帧移到软木板上。右键图层 → **Properties…**（`Shift+P`），图层名是标题，**User Data** 是正文（支持换行和中文）；隐藏或删除图层即可取下。
 - **动画与光**：铁艺壁灯灯壳（`20_furniture/prop_wall_lamp`）与水晶底座（`20_furniture/prop_crystal_stand`）均为纯静态 1 帧，对应的四帧火苗（`prop_wall_lamp_flame`）与悬浮水晶（`prop_crystal_float`）以及屏幕光点（`prop_monitor_pulse`）拆在 `40_lights_and_screens` 独立播放，彻底避免非整数缩放下精灵图平移引起静态外壳微抖。每帧速度由 `scripts/export-study.lua` 的 `durationMs` 控制（壁灯火苗 `280ms`，悬浮水晶 `520ms`，屏幕光点 `900ms`）。
 - **书柜**：展开 `20_furniture/prop_bookcase` 可逐层挪动书组或第 3 层平装书顶的黄铜四面体，整个书柜统一导出为一张 `props/bookcase.png`；第 3 层右侧暗格的悬浮水晶由 `prop_crystal_stand`、`prop_crystal_float` 和 `prop_crystal_glow` 三层叠加呈现。
+
+#### Aseprite 时间轴三种帧符号速查（避免闪帧/漏帧）
+
+母版工程共有 4 帧循环时间轴，在底部 Timeline 面板里每个图层对应的 4 个格子会出现三种符号：
+
+| 符号形态 | 含义 | 何时使用与操作 |
+| --- | --- | --- |
+| **空心圆 `○`** | 空白帧（没有像素） | 新建图层画完第 1 帧后，第 2–4 帧默认是空心圆；按 `Enter` 预览动画会一闪一闪 |
+| **彼此独立的黑点 `● ● ● ●`** | 独立帧（Unlinked Cels），每帧独立存图 | **逐帧动画层**（火苗、悬浮水晶、屏幕光点）；选中连线帧右键 **`Unlink`** 可拆成独立帧 |
+| **连成一条黑线 `━━━━`** | 链接帧（Linked Cels），4 帧共享同一张画稿 | **所有静态层**（家具、黑板图、便签）；拖选第 1–4 帧右键 **`Link Cels`** 即可连成一线，之后改任意帧自动同步 |
+
+*(图层名左侧锁图标旁的黑色小横条是 Continuous 连续层开关：亮起时往后新建帧会自动连线。)*
+
+#### 新增可切换黑板图（如 `d3` / `d4`）完整操作清单
+
+黑板内容采用 **「多状态零件 `chalkboard-diagram` + 独立触发零件 `chalkboard-eraser`」** 架构，以后继续往黑板加新图按以下 4 步即可：
+
+1. **在 Aseprite 中作画**
+   - 在 `30_chalkboard` 组内新建图层 `prop_chalkboard_d3`（按序号递增）。
+   - **安全作画区域**（640×360 坐标）：`x ∈ [154, 325]`、`y ∈ [84, 171]`（黑板绿面内框是 `147..333 × 78..178`，留出约 7px 呼吸边距）。
+   - **推荐粉笔色板**：白色粉笔 `#c6caba`（高光 `#e0e4d4`）、暖黄粉笔 `#d4cca8`（高光 `#ebe4c6`）、淡青粉笔 `#88c2be`（高光 `#b2e2de`）、暗灰辅助线 `#6c8078`（半透明）。
+   - 画完后拖选该层第 1–4 帧 → 右键 **`Link Cels`**；然后**关掉该图层的小眼睛**（只保留默认首屏 `prop_chalkboard_d1` 亮着眼睛，避免 `preview.png` 多图重叠；导出脚本仍会读取隐藏层的像素）。
+2. **在 3 个 Lua 管线脚本中同步登记**
+   - [`scripts/export-study.lua`](../scripts/export-study.lua)：在 `chalkboard-diagram.states` 中追加 `{ id = "diagram_3", layer = "prop_chalkboard_d3", file = "chalkboard-d3.png", optional = true }`（导出脚本会自动计算所有状态的联合包围盒并对齐坐标）。
+   - [`scripts/sync-from-master.lua`](../scripts/sync-from-master.lua)：在 `SYNC_SPECS` 中追加 `{ id = "chalkboard-d3", layer = "prop_chalkboard_d3", file = "chalk-diagram-d3.png" }`。
+   - [`scripts/init-study-master.lua`](../scripts/init-study-master.lua)：在 `30_chalkboard` 中用 `addStaticProp()` 加载该图并设 `layer.isVisible = false`（注意 `addStaticProp` 一次只注册一个图层）。
+3. **保存母版并重新导出 + 回写备份（关键！）**
+   ```powershell
+   npm.cmd run art:export
+   npm.cmd run art:sync
+   ```
+   > **踩坑备忘**：改完 Aseprite 母版或 Lua 导出脚本后，**一定要重跑 `art:export`** 才会刷新 `src/study-scene.json` 和 `public/art/study/props/`；否则网页读到的仍是旧清单，新图层还可能被误当成普通独立零件导出。如果中途改过 `sync-from-master.lua` 里的文件名，重跑 `art:sync` 后记得删掉 `artwork/study/room/props/` 下旧名字的冗余 PNG。
+4. **验证**：跑 `npm.cmd run dev` 点击黑板擦测试循环切图、擦除动效与刷新记忆，访问 `?debug=hotspots` 确认热区无错位，最后跑 `npm.cmd run build` 验收。
 
 ---
 

@@ -15,12 +15,12 @@
 | **Step 2.1 · 全局光影重构与浮空城堡** | **已完成** | 暗黑哥特环境压暗与 Contact AO、静态铁壳+独立 4 帧火苗壁灯、透视暖金窗光、窗外浮空城堡、四周延展带向外压暗渐变 |
 | **Step 2.2 · 门窗石雕、家具精修与管线升级** | **已完成** | 门/窗框 3D 凿石对齐墙体（保留大量手修石缝）、基于窗洞真实距离场的定向受光、书柜顶冠与卷轴、深胡桃木家具与现代电脑/转椅 Z-buffer 融合、**纯材质/氛围/定向光三层分离**、Aseprite 优先双向无损管线（`art:sync` / `art:repave` / 实时 Alpha 热点） |
 | **Step 2.3 · 奇幻与生活道具落地** | **已完成** | 黑板下锻铁壁挂横置哥特大剑、纸箱旁笔直落地铁座辉石星象法杖、书柜第 3 层暗格 4 帧悬浮青蓝八面体水晶（黄铜四面体移至书顶、移除小蓝药水）、书本旁墨水瓶羽毛笔、避开转椅滑轮的一点透视暗酒红旧地毯、壁灯地面纯径向暖光去砖缝 |
-| **Step 2.4 · 场景微交互与动态氛围** | **下一步（待开始）** | 黑板多图点击切换、显示器屏幕动态、窗外缓慢飘云、彩蛋物件轻量点击反馈、可选极轻界面音效 |
-| **阶段三 · v1.0 上线发布收尾** | **暂缓（2.4 后统一做）** | 替换 `outside.svg`、压缩 5.4 MB 的 `medieval-abbey.mp3`、审校 `content/home/` 与 `Side quests`/`Side Quests` 大小写、清理未用 `@fontsource` 字体包 |
+| **Step 2.4 · 场景微交互与动态氛围** | **进行中（黑板多图切换已完成）** | 已完成：黑板替换为节点曲线爆破图（`d1`）+ Poncelet 闭链图（`d2`）、拆出独立黑板擦（`prop_chalkboard_eraser`）实现点击切图/擦除动效/`localStorage` 记忆、公告板更新为 `Seminars` 便签；待继续：显示器动态、窗外飘云、彩蛋物件反馈、可选界面音效 |
+| **阶段三 · v1.0 上线发布收尾** | **暂缓（2.4 后统一做）** | 替换 `outside.svg` / `favicon.ico` / 占位音乐并压缩体积、分离便签美术与内容、审校 `content/home/` 与 `Side quests`/`Side Quests` 大小写、清理未用 `@fontsource` 字体包 |
 
 - 当前最终视觉基线可随时查看：[public/art/study/preview.png](../public/art/study/preview.png)（`1920×1080` 完整合成预览图）。
-- 最新同步坐标清单：[artwork/study/room/layout.json](../artwork/study/room/layout.json)（30 个 1× 零件 + 3 张便签）。
-- 最新运行时场景清单：[src/study-scene.json](../src/study-scene.json)（6 大栏目热点 + 33 个模块化零件，无孤立残留 PNG）。
+- 最新同步坐标清单：[artwork/study/room/layout.json](../artwork/study/room/layout.json)（32 个 1× 零件 + 1 张便签）。
+- 最新运行时场景清单：[src/study-scene.json](../src/study-scene.json)（6 大栏目热点 + 32 个模块化零件，含 2 个交互零件 `chalkboard-eraser` 与 `notice-paper-1`）。
 
 ---
 
@@ -84,9 +84,9 @@ npm.cmd run art:init     # 从 room-base.png + props/ + layout.json 重建 study
 | 3 | `05_atmosphere` | `0` | `prop_room_ambient`（全墙压暗+Contact AO）、`prop_floor_shade`（全地冷影+接触影） |
 | 4 | `08_back_light` | `0` | `prop_wall_lamp_glow`（砖面壁灯暖光+纯径向地面暖光）、`prop_window_bounce`（窗周砖面漫反射）、`prop_window_light`（双尖拱透视暖金地光） |
 | 5 | `10_beyond` | `0` | `prop_window_view`（晴空、远山绿谷、右侧浮空哥特城堡） |
-| 6 | `20_furniture` | `1–4` | `prop_window_frame` (`z:1`)；`prop_door` / `prop_chalkboard_frame` / `prop_noticeboard` / `prop_supply_box` / `prop_greatsword` / `prop_staff` / `prop_desk` / `prop_bookcase` (`z:2`)；`prop_wall_lamp` / `prop_computer` / `prop_book` / `prop_inkwell` / `prop_crystal_stand` (`z:3`)；`prop_desk_chair` (`z:4`) |
-| 7 | `30_chalkboard` | `3` | `prop_chalkboard_d1`（Thales 定理粉笔图） |
-| 8 | `35_notice_papers` | `4` | 3 张可读便签（`On the board` / `Reading marker` / `Spare supplies`，点击弹短文） |
+| 6 | `20_furniture` | `1–4` | `prop_window_frame` (`z:1`)；`prop_door` / `prop_chalkboard_frame` / `prop_noticeboard` / `prop_supply_box` / `prop_greatsword` / `prop_staff` / `prop_desk` / `prop_bookcase` (`z:2`)；`prop_wall_lamp` / `prop_computer` / `prop_book` / `prop_inkwell` / `prop_crystal_stand` (`z:3`)；`prop_desk_chair` / `prop_chalkboard_eraser`（交互热区 `priority: 16`）(`z:4`) |
+| 7 | `30_chalkboard` | `3` | `prop_chalkboard_d1`（节点曲线爆破图，默认可见）与 `prop_chalkboard_d2`（Poncelet 闭链图，母版默认隐藏防 `preview.png` 叠图）；由 `chalkboard-eraser` 点击循环切换 |
+| 8 | `35_notice_papers` | `4` | 可读便签（当前为 `Seminars`，点击弹短文） |
 | 9 | `40_lights_and_screens` | `4` | 3 处独立 4 帧微动画：`prop_wall_lamp_flame`（`280ms`）、`prop_crystal_float`（`520ms`）、`prop_monitor_pulse`（`900ms`） |
 | 10 | `45_front_light` | `5` | `prop_lamp_rim`、`prop_window_rim`、`prop_crystal_glow`（严格 Z-buffer 裁切） |
 | 11 | `50_atmosphere_fg` | `6` | `prop_mood_shade`（角落家具深影与墨水瓶贴桌阴影，避开发光区与书柜水晶暗格） |
@@ -99,11 +99,8 @@ npm.cmd run art:init     # 从 room-base.png + props/ + layout.json 重建 study
 
 回到项目后，直接按以下技术落点开工即可：
 
-1. **黑板多幅数学图点击切换（推荐第一项）**
-   - **美术**：在 `30_chalkboard/` 新增 `prop_chalkboard_d2`、`prop_chalkboard_d3`（例如代数几何交换图 / 射影空间动力系统 / 复动力系统示意）。
-   - **导出**：[`scripts/export-study.lua`](../scripts/export-study.lua) 中的 `chalkboard-diagram` 已经采用多状态 `states` 结构，只需在 `states` 里追加 `diagram_2` / `diagram_3` 即可自动按联合包围盒导出。
-   - **交互**：在 [`src/study.ts`](../src/study.ts) 为 `mountedProps.get('chalkboard-diagram')` 暴露切换状态函数；交互触发点建议绑在黑板右下角粉笔槽的小区域（或黑板底部单独小热区），不干扰点击黑板主体打开 `Research` 弹窗，状态写入 `localStorage`。
-2. **显示器屏幕动态**
+1. ~~**黑板多幅数学图点击切换**~~（**已完成**：已打通 `chalkboard-diagram` 多状态联合包围盒导出、`chalkboard-eraser` 独立交互热区、`cycle-prop` 切换 + CSS 擦除重绘动效 + `localStorage` 记忆；后续扩充 `d3`/`d4` 的步骤已沉淀到 [docs/EDITING_GUIDE.md](EDITING_GUIDE.md)）
+2. **显示器屏幕动态（推荐下一项）**
    - 可将 `prop_monitor_pulse` 升级为更丰富的 4–8 帧像素动画，或增加多状态循环（正弦波 / 极简轨道图 / 像素小彩蛋），保持低频克制并遵循 `prefers-reduced-motion: reduce`。
 3. **窗外轻度动态氛围（缓慢飘云）**
    - 可在 `10_beyond` 内拆出独立云层（或用 `window-frame` 作天然遮罩，在 `zIndex = 0` 的 `window-view` 之上、`window-frame` `zIndex = 1` 之下用极慢 CSS 位移渲染 1× 像素云层），完全不会溢出石窗框。
