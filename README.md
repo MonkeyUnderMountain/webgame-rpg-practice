@@ -38,11 +38,11 @@ The editable master is [`artwork/study/room/study-master.aseprite`](artwork/stud
 Layer groups:
 
 - `00_room_base` — stone wall, dressed stone plinth (`y=292..301`), and one-point perspective stone floor (`y=302..359`).
-- `05_floor_light` — cool floor shade, lantern glow and window light, beneath the furniture.
-- `10_beyond` / `20_furniture` — mountain-valley window view, frame, door, chalkboard, desk, computer, book, chair, bookcase, noticeboard and supply box.
+- `05_floor_light` — dark gothic room ambient/contact AO (`prop_room_ambient`), cool floor shade, brick-aware lantern glow and perspective window sunlight, beneath the furniture.
+- `10_beyond` / `20_furniture` — mountain-valley & floating-citadel window view, frame, door, chalkboard, static iron wall lantern housing, desk, computer, book, chair, bookcase, noticeboard and supply box.
 - `30_chalkboard` — the chalk diagram.
 - `35_notice_papers` — three pinned notes; layer name is the title, **User Data** is the text.
-- `40_lights_and_screens` — four-frame lantern flame and monitor pulse.
+- `40_lights_and_screens` — separate four-frame lantern flame (`prop_wall_lamp_flame`) and monitor pulse (`prop_monitor_pulse`).
 - `99_hotspot_mask` — hidden 640×360 six-colour mask; its colours must match `SECTION_SPECS` in [`scripts/export-study.lua`](scripts/export-study.lua).
 
 After editing layers in Aseprite, run:
@@ -63,7 +63,7 @@ npm.cmd run art:init
 
 To rearrange the bookcase, expand `20_furniture/prop_bookcase`. Each of its four shelves has a board and movable book groups built from the same [upright, leaning and stacked books](artwork/study/room/props/bookcase/). The whole cabinet exports as one `props/bookcase.png`; the brass tetrahedron lives in `shelf_3`.
 
-The lantern housing is stationary and only the four flame frames move. Its wall glow and floor pool are separate static layers. The monitor dot is a four-frame strip; per-state `durationMs` in [`scripts/export-study.lua`](scripts/export-study.lua) sets the lantern to 240 ms per frame and the monitor to 900 ms per frame.
+The wrought-iron lantern housing (`20_furniture/prop_wall_lamp`) is a single static frame and its four-frame flame (`40_lights_and_screens/prop_wall_lamp_flame`) is exported as an independent overlay so the housing never jitters under fractional CSS scaling. Its wall glow and floor pool are separate static layers. The monitor dot is a four-frame strip; per-state `durationMs` in [`scripts/export-study.lua`](scripts/export-study.lua) sets the lantern flame to 280 ms per frame and the monitor to 900 ms per frame.
 
 The stone wall, plinth, and perspective floor are generated from 1× source sheets in [`artwork/study/room/tiles/`](artwork/study/room/tiles/) (`wall-tile.png`, `plinth-stones.png`, `floor-pavers.png`) via [`scripts/pave-floor.lua`](scripts/pave-floor.lua). On non-16:9 desktop viewports, four pixel-aligned extension bands fill the extra space around the core 640×360 room without cropping furniture. The [AI mood reference](artwork/study/references/ai-mood.jpg) is a lighting/colour study generated from the room and the furnished reference; it is not loaded by the game.
 

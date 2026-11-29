@@ -4,6 +4,48 @@
 
 ---
 
+## 0. 美术资源的三层管理模型（先看懂这一张图）
+
+本项目的美术资产按 **「原材料 → 总装母版 → 网页成品」** 三层严格分离，避免手动改错文件或被导出脚本覆盖：
+
+```text
+【第 1 层：1× 原材料仓库】artwork/study/          ← 平时画画、修素材改这里
+  ├── room/tiles/     墙砖、踢脚、地砖纹理（1× 小块）
+  ├── room/props/     每个家具、光影、动画帧的 1× 原图（如 wall-lamp.png）
+  ├── ui/             弹窗框、关闭按钮、标签框的 1× 原图
+  └── references/     参考图（不参与运行）
+         │
+         │  npm.cmd run art:repave  (用 tiles/ 算 room-base.png 和透视延展图)
+         │  npm.cmd run art:init    (按 init-study-master.lua 把原材料组装成母版)
+         ▼
+【第 2 层：1× 总装母版】artwork/study/room/study-master.aseprite
+  └── 640×360 整屋工程：全部图层、4 帧时间轴、便签文字、6 栏目颜色掩膜
+         │
+         │  npm.cmd run art:export  (按 export-study.lua 拆层 + 放大 3× + 生成清单)
+         ▼
+【第 3 层：3× 网页成品】浏览器只读这里！          ← 不要手改，下次导出会被覆盖
+  ├── public/art/study/study.png        (1920×1080 纯墙地底图)
+  ├── public/art/study/preview.png      (1920×1080 含全部家具与光影的完整预览图)
+  ├── public/art/study/hotspots.png     (640×360 热点颜色掩膜)
+  ├── public/art/study/props/*.png      (3× 零件与多帧横向精灵图)
+  ├── public/art/study/tiles/*.png      (3× 四周扩屏延展图)
+  ├── public/art/study/ui/*.png         (3× 像素 UI 框)
+  └── src/study-scene.json              (所有零件坐标、宽高、zIndex、帧数与帧时长)
+```
+
+### 日常修改速查表
+
+> **防坑原则**：`art:init` / `art:repave` 会用第 1 层**覆盖重建** `study-master.aseprite`。日常精修建议优先沉淀在第 1 层（`props/`、`tiles/`、`ui/`），这样整套工程随时可一键无损重建。
+
+| 你想改什么 | 去改哪里 | 运行命令 |
+| --- | --- | --- |
+| 精修家具、光影、动效帧或新增道具 | 第 1 层 `artwork/study/room/props/`（改坐标或加新层时同步改 `init-study-master.lua` 与 `export-study.lua`） | `npm.cmd run art:init` |
+| 改石墙/踢脚/地砖 Tile 或透视参数 | 第 1 层 `artwork/study/room/tiles/` 或 `scripts/pave-floor.lua` | `npm.cmd run art:repave` |
+| 改弹窗边框、关闭按钮、悬停标签框 | 第 1 层 `artwork/study/ui/` | `npm.cmd run art:export` |
+| 在整屋视图里临时摆位或改便签文案 | 直接开第 2 层 `study-master.aseprite` | `npm.cmd run art:export` *(定稿后记得同步回第 1 层或 `init-study-master.lua`)* |
+
+---
+
 ## 1. 用 Aseprite 修改像素零件、帧动画与热点掩膜
 
 唯一主工程是 [`artwork/study/room/study-master.aseprite`](../artwork/study/room/study-master.aseprite)（`640×360`，`3×` 导出，4 帧循环，每帧 `180ms`）。它由底图、原生尺寸零件和参考图重建（全部家具在 [`scripts/init-study-master.lua`](../scripts/init-study-master.lua) 中统一应用 `SHIFT_Y = 24` 下移，使墙脚落在 `y = 302`）；缩放后的参考图保存在隐藏层 `_ref_reference`。
@@ -13,12 +55,12 @@
 | 图层 / 图层组 | 作用 |
 | --- | --- |
 | `00_room_base` | 石砖墙（`y=0..291`）、凿石踢脚条石（`y=292..301`）与一点透视石砖地面（`y=302..359`） |
-| `05_floor_light` | 地面冷影、壁灯暖光、窗光，均在家具下方 |
-| `10_beyond/prop_window_view` | 窗外晴空、雪山与绿谷河流 |
-| `20_furniture` | 窗框、门、黑板框、壁灯、桌、电脑、书、椅子、书柜、公告板、纸箱 |
+| `05_floor_light` | 暗黑哥特环境压暗与全屋接触阴影（`prop_room_ambient`）、地面冷影（`prop_floor_shade`）、砖面壁灯暖光、透视窗光，均在家具下方 |
+| `10_beyond/prop_window_view` | 窗外晴空、浮空尖塔城堡、雪山与绿谷河流 |
+| `20_furniture` | 窗框、门、黑板框、静态铁艺壁灯壳、桌、电脑、书、椅子、书柜、公告板、纸箱 |
 | `30_chalkboard/prop_chalkboard_d1` | 黑板上的 Thales 定理粉笔图 |
 | `35_notice_papers` | 三张可读便签；图层名是标题，User Data 是正文 |
-| `40_lights_and_screens` | 四帧壁灯火苗和四帧屏幕光点 |
+| `40_lights_and_screens` | 独立四帧壁灯火苗（`prop_wall_lamp_flame`）与四帧屏幕光点（`prop_monitor_pulse`） |
 | `99_hotspot_mask` | 默认隐藏的六栏目颜色掩膜 |
 
 ### 六个栏目热点
@@ -65,7 +107,7 @@
 ### 便签、动画与书柜
 
 - **便签**：打开 `35_notice_papers`，复制任意一张纸片的**整个图层**，在第 1 帧移到软木板上。图层名是标题，**Layer Properties → User Data** 是正文（支持换行和中文）；隐藏或删除图层即可取下。
-- **动画与光**：壁灯灯座共用 `wall-lamp.png`，四帧火苗为 `wall-lamp-flame-1…4.png`；屏幕光点在 `prop_monitor_pulse` 的四帧里移动。每帧速度由 `scripts/export-study.lua` 的 `durationMs` 控制（壁灯 `240ms`，屏幕 `900ms`）。
+- **动画与光**：铁艺壁灯灯壳（`20_furniture/prop_wall_lamp`）是纯静态 1 帧，四帧火苗（`wall-lamp-flame-1…4.png`）拆在 `40_lights_and_screens/prop_wall_lamp_flame` 独立播放，避免非整数缩放下精灵图平移引起灯壳抖动；屏幕光点在 `prop_monitor_pulse` 的四帧里移动。每帧速度由 `scripts/export-study.lua` 的 `durationMs` 控制（壁灯火苗 `280ms`，屏幕 `900ms`）。
 - **书柜**：展开 `20_furniture/prop_bookcase` 可逐层挪动书组或第三层的黄铜四面体，整个书柜统一导出为一张 `props/bookcase.png`。
 
 ---

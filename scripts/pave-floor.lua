@@ -92,12 +92,14 @@ local function nearestFloorIndex(px)
   return best
 end
 
--- 读取 1× 源 Tile 与地面冷阴影（用于左右延展带边缘亮度衔接）
-local wallImg       = loadRgbImage(tileDir .. "wall-tile.png")
-local plinthImg     = loadRgbImage(tileDir .. "plinth-stones.png")
-local paverImg      = loadRgbImage(tileDir .. "floor-pavers.png")
-local floorShadeImg = loadRgbImage(propDir .. "floor-shade.png")
-local FLOOR_SHADE_Y = 301
+-- 读取 1× 源 Tile 与环境冷影（用于左右延展带墙/地边缘亮度无缝衔接）
+local wallImg        = loadRgbImage(tileDir .. "wall-tile.png")
+local plinthImg      = loadRgbImage(tileDir .. "plinth-stones.png")
+local paverImg       = loadRgbImage(tileDir .. "floor-pavers.png")
+local floorShadeImg  = loadRgbImage(propDir .. "floor-shade.png")
+local roomAmbientImg = app.fs.isFile(propDir .. "room-ambient.png")
+  and loadRgbImage(propDir .. "room-ambient.png") or nil
+local FLOOR_SHADE_Y  = 301
 
 local function blendOver(dst, src)
   local a = rgbaA(src)
@@ -141,8 +143,12 @@ local function renderRegion(xStart, yStart, w, h, shadeEdgeX)
 
   for ly = 0, h - 1 do
     local wy = yStart + ly
+    local wallAmbPx = nil
     local shadePx = nil
     if shadeEdgeX ~= nil then
+      if roomAmbientImg and wy >= 0 and wy < roomAmbientImg.height then
+        wallAmbPx = roomAmbientImg:getPixel(shadeEdgeX, wy)
+      end
       local syShade = wy - FLOOR_SHADE_Y
       if syShade >= 0 and syShade < floorShadeImg.height then
         shadePx = floorShadeImg:getPixel(shadeEdgeX, syShade)
@@ -163,6 +169,7 @@ local function renderRegion(xStart, yStart, w, h, shadeEdgeX)
             255
           )
         end
+        if wallAmbPx then px = blendOver(px, wallAmbPx) end
         img:drawPixel(lx, ly, px)
       end
     elseif wy < Y_WALL then
@@ -170,7 +177,10 @@ local function renderRegion(xStart, yStart, w, h, shadeEdgeX)
       local py = wy - yPlinthTop
       for lx = 0, w - 1 do
         local mx = (xStart + lx) % plinthW
-        img:drawPixel(lx, ly, plinthImg:getPixel(mx, py))
+        local px = plinthImg:getPixel(mx, py)
+        if wallAmbPx then px = blendOver(px, wallAmbPx) end
+        if shadePx then px = blendOver(px, shadePx) end
+        img:drawPixel(lx, ly, px)
       end
     else
       -- 3) 一点透视错缝石砖地面：

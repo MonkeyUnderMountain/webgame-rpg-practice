@@ -112,11 +112,12 @@ fillLinkedFrames(baseLayer, baseImg, Point(0, 0))
 
 local floorLight = master:newGroup()
 floorLight.name = "05_floor_light"
--- 先铺地面冷影，再叠壁灯暖光，最后放窗光；三者都不遮住家具。
+-- 先铺暗黑哥特环境压暗与家具接触阴影，再铺地面冷影、壁灯暖光，最后放窗光；均不遮住家具。
+addStaticProp(floorLight, "prop_room_ambient", "room-ambient.png", 0, 0)
 addStaticProp(floorLight, "prop_floor_shade", "floor-shade.png", 0, 277 + SHIFT_Y)
-addStaticProp(floorLight, "prop_wall_lamp_glow", "wall-lamp-glow.png", 75, 79 + SHIFT_Y)
--- 两个尖拱和顶部小窗一同投向右前方；窗台投在后沿，窗顶投在前沿。
-addStaticProp(floorLight, "prop_window_light", "window-light.png", 456, 284 + SHIFT_Y)
+addStaticProp(floorLight, "prop_wall_lamp_glow", "wall-lamp-glow.png", 46, 76 + SHIFT_Y)
+-- 两个尖拱和顶部小窗沿一点透视投向右前方；窗台投在后沿，窗顶投在前沿。
+addStaticProp(floorLight, "prop_window_light", "window-light.png", 416, 278 + SHIFT_Y)
 
 -- 2. 窗外风景层
 local beyondGroup = master:newGroup()
@@ -131,15 +132,8 @@ addStaticProp(furnitureGroup, "prop_door", "door.png", 4, 66 + SHIFT_Y)
 addStaticProp(furnitureGroup, "prop_chalkboard_frame", "chalkboard-frame.png", 132, 76 + SHIFT_Y)
 addStaticProp(furnitureGroup, "prop_noticeboard", "noticeboard.png", 349, 84 + SHIFT_Y)
 addStaticProp(furnitureGroup, "prop_supply_box", "supply-box.png", 285, 240 + SHIFT_Y)
--- 灯座不动，四帧只改火苗；墙脚与地面的暖光已单独烘焙在地光层。
-local lamp = Image{ fromFile = propDir .. "wall-lamp.png" }
-local lampFrames = {}
-for i = 1, NUM_FRAMES do
-  local frame = lamp:clone()
-  frame:drawImage(Image{ fromFile = propDir .. "wall-lamp-flame-" .. i .. ".png" }, Point(3, 10))
-  lampFrames[i] = frame
-end
-addAnimatedImages(furnitureGroup, "prop_wall_lamp", lampFrames, 112, 103 + SHIFT_Y)
+-- 静态铁艺灯壳（永远 1 帧不动，避免精灵图平移造成亚像素微抖）
+addStaticProp(furnitureGroup, "prop_wall_lamp", "wall-lamp.png", 111, 103 + SHIFT_Y)
 addStaticProp(furnitureGroup, "prop_desk", "desk.png", 338, 216 + SHIFT_Y)
 addStaticProp(furnitureGroup, "prop_computer", "computer.png", 362, 173 + SHIFT_Y)
 addStaticProp(furnitureGroup, "prop_book", "book.png", 456, 214 + SHIFT_Y)
@@ -203,6 +197,12 @@ for i = 1, NUM_FRAMES do
   pulses[i] = Image{ fromFile = propDir .. "monitor-pulse-" .. i .. ".png" }
 end
 addAnimatedImages(lightsGroup, "prop_monitor_pulse", pulses, 362, 173 + SHIFT_Y)
+local lampFlames = {}
+for i = 1, NUM_FRAMES do
+  lampFlames[i] = Image{ fromFile = propDir .. "wall-lamp-flame-" .. i .. ".png" }
+end
+-- 原来火苗贴在灯壳内部偏移 (4, 12)，所以世界坐标是 (111 + 4, 103 + SHIFT_Y + 12)
+addAnimatedImages(lightsGroup, "prop_wall_lamp_flame", lampFlames, 115, 115 + SHIFT_Y)
 
 -- 6. 六大栏目颜色掩膜（默认隐藏）
 -- 掩膜直接从物件的 Alpha 轮廓生成，确保命中区贴着门、黑板、公告板、书柜、

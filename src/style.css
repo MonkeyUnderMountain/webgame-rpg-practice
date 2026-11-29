@@ -72,7 +72,7 @@ noscript p { width: min(1100px, 100% - 64px); margin: 16px auto; font-size: 1.25
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: linear-gradient(#080b1599, transparent 28%, transparent 82%, #080b1580);
+  background: linear-gradient(#06091288, transparent 24%, transparent 82%, #06091266);
 }
 
 /* 四周同倍率 Tiled 延展带（方案 A）：铺在 #study-art 下方，非 16:9 屏幕自动补满四周 */
@@ -84,6 +84,13 @@ noscript p { width: min(1100px, 100% - 64px); margin: 16px auto; font-size: 1.25
   image-rendering: pixelated;
 }
 .study-ext-top { inset: 0 0 auto; }
+.study-ext-top::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* 0% 紧贴核心区顶边（24.3% 精确对齐 room-ambient.png 第 0 行），越往上越融入哥特暗顶 */
+  background: linear-gradient(to top, rgb(7 11 20 / 24.3%) 0%, rgb(6 9 18 / 68%) 100%);
+}
 .study-ext-bottom {
   inset: auto 0 0;
   background-repeat: repeat-x;
@@ -93,10 +100,24 @@ noscript p { width: min(1100px, 100% - 64px); margin: 16px auto; font-size: 1.25
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, transparent 0%, rgb(13 17 27 / 72%) 100%);
+  /* 0% 紧贴核心区底边（4% 对齐 floor-shade.png 最底行），越往下越暗向前景 */
+  background: linear-gradient(to bottom, rgb(8 13 22 / 4%) 0%, rgb(6 9 18 / 90%) 100%);
 }
 .study-ext-left { left: 0; background-repeat: no-repeat; background-color: #0d111b; }
 .study-ext-right { right: 0; background-repeat: no-repeat; background-color: #0d111b; }
+.study-ext-left::after,
+.study-ext-right::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+/* 左右延展图已烘焙边缘亮度，所以内侧接缝 0% 保持 transparent，向外柔和入暗 */
+.study-ext-left::after {
+  background: linear-gradient(to left, transparent 0%, rgb(6 9 18 / 55%) 100%);
+}
+.study-ext-right::after {
+  background: linear-gradient(to right, transparent 0%, rgb(6 9 18 / 55%) 100%);
+}
 
 /* 640×360 逻辑画布容器：宽高和偏移由 src/study.ts 按窗口比例实时计算 */
 #study-art { position: absolute; z-index: 1; isolation: isolate; }

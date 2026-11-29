@@ -26,6 +26,16 @@ local room = {
   manifestPath = "src/study-scene.json",
   props = {
     {
+      id = "room-ambient",
+      label = "Room Ambient",
+      zIndex = 0,
+      interactive = false,
+      defaultState = "default",
+      states = {
+        { id = "default", layer = "prop_room_ambient", file = "room-ambient.png" },
+      },
+    },
+    {
       id = "floor-shade",
       label = "Floor Shade",
       zIndex = 0,
@@ -162,7 +172,17 @@ local room = {
       interactive = false,
       defaultState = "default",
       states = {
-        { id = "default", layer = "prop_wall_lamp", file = "wall-lamp.png", durationMs = 240 },
+        { id = "default", layer = "prop_wall_lamp", file = "wall-lamp.png" },
+      },
+    },
+    {
+      id = "wall-lamp-flame",
+      label = "Lantern Flame",
+      zIndex = 4,
+      interactive = false,
+      defaultState = "default",
+      states = {
+        { id = "default", layer = "prop_wall_lamp_flame", file = "wall-lamp-flame.png", durationMs = 280 },
       },
     },
     {

@@ -51,12 +51,12 @@ artwork/study/room/study-master.aseprite (640×360, 4 帧循环时间轴)
    - **更宽屏（如 21:9）**：核心画布垂直撑满，左右空白由 `.study-ext-left` / `.study-ext-right` 填满；
    - **更方或竖长桌面屏（如 16:10 / 4:3 / 竖屏平板）**：核心画布水平撑满，上下空白由 `.study-ext-top` / `.study-ext-bottom` 填满；
    - **手机竖屏（`<= 760px`）**：改为上下文档流（顶栏 → 完整 16:9 书房 → 底栏）。
-2. **4 个延展带如何做到 1 像素对齐且绝不漏缝**  
-   所有 `.study-ext` 位于 `z-index: 0`，位于 `#study-art`（`z-index: 1`）下方，并向核心画布底部多叠 **1px**（覆盖浏览器子像素舍入可能产生的细缝）：
-   - **上延展带（`wall-tile.png`）**：`background-repeat: repeat`，定位在 `${left}px ${top}px`，使砖缝在 `y = top` 处与核心画布顶边对齐并向上/向两侧无限平铺。
-   - **左延展带（`side-left.png`，`320×360`）**：`background-repeat: no-repeat`，宽度 `left + 1`，定位在 `${left - tileW}px 0px`，将其右边缘紧贴核心画布 `x = 0`，连续承接向左发散的地面透视（支持至 32:9 超宽屏）。
-   - **右延展带（`side-right.png`，`320×360`）**：`background-repeat: no-repeat`，起点 `left + artWidth - 1`，定位在 `1px 0px`，将其左边缘紧贴核心画布 `x = 640`，连续承接向右发散的地面透视。
-   - **下延展带（`floor-bottom-tile.png`，`640×420`）**：`background-repeat: repeat-x`（禁用纵向重复防止回卷错位），起点 `top + artHeight - 1`，定位在 `${left}px 1px`，向下连续延展前景透视地板并通过 `.study-ext-bottom::after` 柔和压暗至前景阴影。
+2. **4 个延展带如何做到 1 像素对齐且向外自然入暗**  
+   所有 `.study-ext` 位于 `z-index: 0`，位于 `#study-art`（`z-index: 1`）下方，并向核心画布底部多叠 **1px**（覆盖浏览器子像素舍入可能产生的细缝）；四条延展带均通过 `::after` 伪元素在接缝 `0%` 处严格匹配核心区边缘亮度、向外平滑压暗至暗黑哥特暗影：
+   - **上延展带（`wall-tile.png`）**：`background-repeat: repeat`，定位在 `${left}px ${top}px`，使砖缝在 `y = top` 处与核心画布顶边对齐并向上/向两侧无限平铺；`::after` 从底边 `24.3%`（精确对齐 `room-ambient.png` 第 0 行）向上渐暗至 `68%`。
+   - **左延展带（`side-left.png`，`320×360`）**：`background-repeat: no-repeat`，宽度 `left + 1`，定位在 `${left - tileW}px 0px`，将其右边缘紧贴核心画布 `x = 0`，连续承接向左发散的地面透视（支持至 32:9 超宽屏）；已烘焙 `room-ambient` 与 `floor-shade` 左缘亮度，`::after` 从接缝 `0%` 向左渐暗至 `55%`。
+   - **右延展带（`side-right.png`，`320×360`）**：`background-repeat: no-repeat`，起点 `left + artWidth - 1`，定位在 `1px 0px`，将其左边缘紧贴核心画布 `x = 640`，连续承接向右发散的地面透视；已烘焙右缘亮度，`::after` 从接缝 `0%` 向右渐暗至 `55%`。
+   - **下延展带（`floor-bottom-tile.png`，`640×420`）**：`background-repeat: repeat-x`（禁用纵向重复防止回卷错位），起点 `top + artHeight - 1`，定位在 `${left}px 1px`，向下连续延展前景透视地板并通过 `.study-ext-bottom::after` 从 `4%`（对齐 `floor-shade.png` 底行）柔和压暗至 `90%` 前景深影。
 
 ---
 

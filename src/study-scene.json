@@ -111,6 +111,25 @@
   ],
   "props": [
     {
+      "id": "room-ambient",
+      "label": "Room Ambient",
+      "x": 0,
+      "y": 0,
+      "width": 640,
+      "height": 302,
+      "zIndex": 0,
+      "interactive": false,
+      "defaultState": "default",
+      "states": [
+        {
+          "id": "default",
+          "src": "props/room-ambient.png",
+          "frames": 1,
+          "frameDurationMs": 180
+        }
+      ]
+    },
+    {
       "id": "floor-shade",
       "label": "Floor Shade",
       "x": 0,
@@ -132,10 +151,10 @@
     {
       "id": "wall-lamp-glow",
       "label": "Lantern Glow",
-      "x": 75,
-      "y": 103,
-      "width": 93,
-      "height": 231,
+      "x": 62,
+      "y": 100,
+      "width": 117,
+      "height": 243,
       "zIndex": 0,
       "interactive": false,
       "defaultState": "default",
@@ -151,10 +170,10 @@
     {
       "id": "window-light",
       "label": "Window Light",
-      "x": 456,
-      "y": 308,
-      "width": 130,
-      "height": 21,
+      "x": 438,
+      "y": 309,
+      "width": 121,
+      "height": 45,
       "zIndex": 0,
       "interactive": false,
       "defaultState": "default",
@@ -360,9 +379,9 @@
     {
       "id": "wall-lamp",
       "label": "Wall Lantern",
-      "x": 114,
+      "x": 111,
       "y": 127,
-      "width": 11,
+      "width": 17,
       "height": 39,
       "zIndex": 3,
       "interactive": false,
@@ -371,8 +390,27 @@
         {
           "id": "default",
           "src": "props/wall-lamp.png",
+          "frames": 1,
+          "frameDurationMs": 180
+        }
+      ]
+    },
+    {
+      "id": "wall-lamp-flame",
+      "label": "Lantern Flame",
+      "x": 115,
+      "y": 139,
+      "width": 9,
+      "height": 13,
+      "zIndex": 4,
+      "interactive": false,
+      "defaultState": "default",
+      "states": [
+        {
+          "id": "default",
+          "src": "props/wall-lamp-flame.png",
           "frames": 4,
-          "frameDurationMs": 240
+          "frameDurationMs": 280
         }
       ]
     },
