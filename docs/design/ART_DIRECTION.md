@@ -6,7 +6,7 @@
 
 ## 1. 核心定位与视觉主题
 
-- **世界观基调**：**暗黑哥特石塔书库 × 现代数学家的反差日常**（气质参考《艾尔登法环》雷亚卢卡利亚学院书库、《渎神》高窗石殿，与现有 [ai-mood.jpg](../artwork/study/references/ai-mood.jpg) 的强冷暖光影层次结合）。
+- **世界观基调**：**暗黑哥特石塔书库 × 现代数学家的反差日常**（气质参考《艾尔登法环》雷亚卢卡利亚学院书库、《渎神》高窗石殿，与现有 [ai-mood.jpg](../../artwork/study/references/ai-mood.jpg) 的强冷暖光影层次结合）。
 - **核心视觉张力**：
   1. **内暗外明**：室内是幽暗厚重的冷青蓝石室，高耸的哥特双尖拱窗外则是晴空白云、绿谷远山与一座**浮空尖塔城堡**，形成极强的空间纵深与奇幻锚点。
   2. **古今反差**：保留现代电脑显示器、办公转椅与粉笔黑板的清晰造型，通过压低明度、统一像素质感与环境受光，让现代科研工具自然融入暗黑魔法塔楼。
@@ -95,7 +95,7 @@
 
 - **低频微动**：全屏常驻动效控制在 3–4 处以内（壁灯火苗、悬浮水晶慢呼吸、显示器曲线/动态、窗外极慢飘云），避免高对比度高频闪烁干扰访客阅读。
 - **无障碍遵循**：所有 CSS 帧动画继续遵循 `@media (prefers-reduced-motion: reduce)` 自动静止。
-- **可复现管线**：新增或精修的 1× 源图统一沉淀在 `artwork/study/room/props/`，同步登记进 [`scripts/init-study-master.lua`](../scripts/init-study-master.lua) 与 [`scripts/export-study.lua`](../scripts/export-study.lua)，确保运行 `npm.cmd run art:init` / `art:repave` 可一键完整重建并刷新 `preview.png`。
+- **可复现管线**：新增或精修的 1× 源图统一沉淀在 `artwork/study/room/props/`，同步登记进 [`scripts/init-study-master.lua`](../../scripts/init-study-master.lua) 与 [`scripts/export-study.lua`](../../scripts/export-study.lua)，确保运行 `npm.cmd run art:init` / `art:repave` 可一键完整重建并刷新 `preview.png`。
 
 ---
 

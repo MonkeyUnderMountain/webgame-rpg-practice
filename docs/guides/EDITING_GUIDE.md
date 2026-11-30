@@ -1,6 +1,6 @@
 # 修改指南
 
-先启动[本地开发服务器](../README.md#run-locally)（`npm.cmd run dev`），打开 Vite 打印的本地地址。首页 `/` 就是 640×360 核心书房（非 16:9 屏幕四周自动无缝延展）。
+先启动[本地开发服务器](../../README.md#run-locally)（`npm.cmd run dev`），打开 Vite 打印的本地地址。首页 `/` 就是 640×360 核心书房（非 16:9 屏幕四周自动无缝延展）。
 
 ---
 
@@ -47,7 +47,7 @@
 
 ## 1. 用 Aseprite 修改像素零件、帧动画与热点掩膜
 
-唯一主工程是 [`artwork/study/room/study-master.aseprite`](../artwork/study/room/study-master.aseprite)（`640×360`，`3×` 导出，4 帧循环，每帧 `180ms`）。它由底图、原生尺寸零件和参考图重建（全部家具在 [`scripts/init-study-master.lua`](../scripts/init-study-master.lua) 中统一应用 `SHIFT_Y = 24` 下移，使墙脚落在 `y = 302`）；缩放后的参考图保存在隐藏层 `_ref_reference`。
+唯一主工程是 [`artwork/study/room/study-master.aseprite`](../../artwork/study/room/study-master.aseprite)（`640×360`，`3×` 导出，4 帧循环，每帧 `180ms`）。它由底图、原生尺寸零件和参考图重建（全部家具在 [`scripts/init-study-master.lua`](../../scripts/init-study-master.lua) 中统一应用 `SHIFT_Y = 24` 下移，使墙脚落在 `y = 302`）；缩放后的参考图保存在隐藏层 `_ref_reference`。
 
 ### 图层结构
 
@@ -79,7 +79,7 @@
 | Side quests | `214, 140, 255` | 纸箱 |
 | Look outside | `255, 122, 168` | 木门 |
 
-颜色与对应家具图层定义在 [`scripts/export-study.lua`](../scripts/export-study.lua) 的 `SECTION_SPECS`。现在 **`art:export` 会直接读取 `study-master.aseprite` 中六大对应家具图层的实时 Alpha 自动生成 `hotspots.png` 与包围盒**——在 Aseprite 里直接挪动门、黑板、书柜、桌椅、公告板或纸箱后，无需手动重涂 `99_hotspot_mask`，点击热区与青蓝描边都会自动跟过去！
+颜色与对应家具图层定义在 [`scripts/export-study.lua`](../../scripts/export-study.lua) 的 `SECTION_SPECS`。现在 **`art:export` 会直接读取 `study-master.aseprite` 中六大对应家具图层的实时 Alpha 自动生成 `hotspots.png` 与包围盒**——在 Aseprite 里直接挪动门、黑板、书柜、桌椅、公告板或纸箱后，无需手动重涂 `99_hotspot_mask`，点击热区与青蓝描边都会自动跟过去！
 
 三张便签不涂在掩膜层：它们是独立图层，导出后由前端读取 PNG 的 Alpha 生成命中区和轮廓，并盖在公告板之上。所有悬停标签统一显示在物件正上方。
 
@@ -92,14 +92,14 @@
    ```powershell
    npm.cmd run art:export
    ```
-   导出脚本 [`scripts/export-study.lua`](../scripts/export-study.lua) 会：
+   导出脚本 [`scripts/export-study.lua`](../../scripts/export-study.lua) 会：
    - 将 `00_room_base` 按 `3×` 导出为 `study.png`（`1920×1080`）；
    - 将全部可见家具、光影、便签与第 1 帧动画合成并按 `3×` 导出为 `preview.png`（`1920×1080`，自动隐藏 `99_hotspot_mask` 与 `_ref_*` 参考层，供 `og:image` 与美术对比）；
    - 读取六大对应家具图层的实时 Alpha 自动合成 `hotspots.png`（640×360）并计算六栏目包围盒（仅在缺图层时回退读取 `99_hotspot_mask`）；
    - 裁剪每个非空零件的透明边，按 `3×` 导出单张 PNG 或多帧横向精灵图到 `public/art/study/props/`；
    - 将 `artwork/study/room/tiles/` 中的四周延展图按 `3×` 导出到 `public/art/study/tiles/`；
    - 将 `artwork/study/ui/*.png` 按 `3×` 导出到 `public/art/study/ui/`；
-   - 自动更新 [`src/study-scene.json`](../src/study-scene.json)。
+   - 自动更新 [`src/study-scene.json`](../../src/study-scene.json)。
 3. 其他三条常用管线命令：
    ```powershell
    npm.cmd run art:sync     # 把母版里手修的 1× 像素与最新坐标回写到 props/ 与 layout.json
@@ -135,9 +135,9 @@
    - **推荐粉笔色板**：白色粉笔 `#c6caba`（高光 `#e0e4d4`）、暖黄粉笔 `#d4cca8`（高光 `#ebe4c6`）、淡青粉笔 `#88c2be`（高光 `#b2e2de`）、暗灰辅助线 `#6c8078`（半透明）。
    - 画完后拖选该层第 1–4 帧 → 右键 **`Link Cels`**；然后**关掉该图层的小眼睛**（只保留默认首屏 `prop_chalkboard_d1` 亮着眼睛，避免 `preview.png` 多图重叠；导出脚本仍会读取隐藏层的像素）。
 2. **在 3 个 Lua 管线脚本中同步登记**
-   - [`scripts/export-study.lua`](../scripts/export-study.lua)：在 `chalkboard-diagram.states` 中追加 `{ id = "diagram_3", layer = "prop_chalkboard_d3", file = "chalkboard-d3.png", optional = true }`（导出脚本会自动计算所有状态的联合包围盒并对齐坐标）。
-   - [`scripts/sync-from-master.lua`](../scripts/sync-from-master.lua)：在 `SYNC_SPECS` 中追加 `{ id = "chalkboard-d3", layer = "prop_chalkboard_d3", file = "chalk-diagram-d3.png" }`。
-   - [`scripts/init-study-master.lua`](../scripts/init-study-master.lua)：在 `30_chalkboard` 中用 `addStaticProp()` 加载该图并设 `layer.isVisible = false`（注意 `addStaticProp` 一次只注册一个图层）。
+   - [`scripts/export-study.lua`](../../scripts/export-study.lua)：在 `chalkboard-diagram.states` 中追加 `{ id = "diagram_3", layer = "prop_chalkboard_d3", file = "chalkboard-d3.png", optional = true }`（导出脚本会自动计算所有状态的联合包围盒并对齐坐标）。
+   - [`scripts/sync-from-master.lua`](../../scripts/sync-from-master.lua)：在 `SYNC_SPECS` 中追加 `{ id = "chalkboard-d3", layer = "prop_chalkboard_d3", file = "chalk-diagram-d3.png" }`。
+   - [`scripts/init-study-master.lua`](../../scripts/init-study-master.lua)：在 `30_chalkboard` 中用 `addStaticProp()` 加载该图并设 `layer.isVisible = false`（注意 `addStaticProp` 一次只注册一个图层）。
 3. **保存母版并重新导出 + 回写备份（关键！）**
    ```powershell
    npm.cmd run art:export
@@ -150,7 +150,7 @@
 
 ## 2. 修改墙面、踢脚线与一点透视地面（Tiled 素材）
 
-核心底图与四周延展带都由 [`scripts/pave-floor.lua`](../scripts/pave-floor.lua) 根据 [`artwork/study/room/tiles/`](../artwork/study/room/tiles/) 下的三份 1× 源图统一生成：
+核心底图与四周延展带都由 [`scripts/pave-floor.lua`](../../scripts/pave-floor.lua) 根据 [`artwork/study/room/tiles/`](../../artwork/study/room/tiles/) 下的三份 1× 源图统一生成：
 
 | 源素材（1×） | 作用 | 说明 |
 | --- | --- | --- |
@@ -160,7 +160,7 @@
 
 调整方式：
 - **微调材质/石纹**：直接用 Aseprite 打开上述三张 1× PNG 修改并保存，再跑 `npm.cmd run art:repave`。
-- **微调透视角度或砖块大小**：打开 [`scripts/pave-floor.lua`](../scripts/pave-floor.lua) 修改顶部的相机常数：
+- **微调透视角度或砖块大小**：打开 [`scripts/pave-floor.lua`](../../scripts/pave-floor.lua) 修改顶部的相机常数：
   - `VY`（默认 `60`）：调大让透视更陡、调小让砖缝更平缓；
   - `FX`（默认 `242 / 36`）：控制砖块宽度（分母越大，地砖越宽）；
   - `ROW_PITCH_Z`（默认 `0.215`）：控制砖块纵深（值越大，每排地砖越厚、排数越少）。
@@ -170,7 +170,7 @@
 
 ## 3. 修改像素 UI 边框与单栏目弹窗皮肤
 
-1× UI 像素源稿位于 [`artwork/study/ui/`](../artwork/study/ui/)，由 `art:export` 按 3× 导出到 `public/art/study/ui/`：
+1× UI 像素源稿位于 [`artwork/study/ui/`](../../artwork/study/ui/)，由 `art:export` 按 3× 导出到 `public/art/study/ui/`：
 
 | 素材 | 1× 尺寸 | 用途 |
 | --- | --- | --- |
@@ -180,7 +180,7 @@
 
 如需为某个栏目（如 `research` 黑板风、`notice` 便签纸风）设计独立弹窗皮肤：
 1. 在 `artwork/study/ui/` 新增一张 `32×32` 九宫格图（如 `panel-research.png`），运行 `npm.cmd run art:export`；
-2. 在 [`src/style.css`](../src/style.css) 的弹窗区按 `data-panel` 覆盖变量即可：
+2. 在 [`src/style.css`](../../src/style.css) 的弹窗区按 `data-panel` 覆盖变量即可：
    ```css
    .panel[data-panel="research"] {
      --panel-frame: url('/art/study/ui/panel-research.png');
@@ -192,9 +192,9 @@
 
 ## 4. 修改栏目正文、门外风景与背景音乐
 
-- **五个学术栏目**：直接编辑 [`content/home/`](../content/home/) 下对应的 HTML（`profile.html`、`notes.html`、`news.html`、`research.html`、`quests.html`），刷新后检查物件点击、顶部导航和 `#hash` 锚点。
-- **门外风景**：替换 [`public/art/study/outside.svg`](../public/art/study/outside.svg)（推荐 16:9 横图），并更新 [`index.html`](../index.html) 中 `#door-dialog` 内的 `<img>` 与 `<figcaption>`。
-- **背景音乐**：替换 [`public/audio/study/medieval-abbey.mp3`](../public/audio/study/medieval-abbey.mp3) 时同步更新 `<audio>` 源文件、页脚署名和 [`CREDITS.md`](../CREDITS.md)。
+- **五个学术栏目**：直接编辑 [`content/home/`](../../content/home/) 下对应的 HTML（`profile.html`、`notes.html`、`news.html`、`research.html`、`quests.html`），刷新后检查物件点击、顶部导航和 `#hash` 锚点。
+- **门外风景**：替换 [`public/art/study/outside.svg`](../../public/art/study/outside.svg)（推荐 16:9 横图），并更新 [`index.html`](../../index.html) 中 `#door-dialog` 内的 `<img>` 与 `<figcaption>`。
+- **背景音乐**：替换 [`public/audio/study/medieval-abbey.mp3`](../../public/audio/study/medieval-abbey.mp3) 时同步更新 `<audio>` 源文件、页脚署名和 [`CREDITS.md`](../../CREDITS.md)。
 
 ---
 
@@ -209,4 +209,4 @@
    npm.cmd run build
    ```
 
-早期概念、像素测试和手描工程保留在 [`artwork/study/archive/`](../artwork/study/archive/)，不参与运行或导出。
+早期概念、像素测试和手描工程保留在 [`artwork/study/archive/`](../../artwork/study/archive/)，不参与运行或导出。

@@ -1,6 +1,6 @@
 # 屏幕比例适配与 Tiled 精修子路线图
 
-这份子路线图细化 [ROADMAP.md](ROADMAP.md) 阶段一的「场景扩展与多比例适配」和阶段二的「地面、墙面 Tiled 精修」，拆成可逐步推进、每步独立验收的小阶段。
+这份子路线图细化 [ROADMAP.md](../ROADMAP.md) 阶段一的「场景扩展与多比例适配」和阶段二的「地面、墙面 Tiled 精修」，拆成可逐步推进、每步独立验收的小阶段。
 
 ## 已定方案原则
 
@@ -43,7 +43,7 @@
 - [x] **新建凿石踢脚条石（`y = 292..301`）**：去青苔，产出 1× 源稿 `tiles/plinth-stones.png`
 - [x] **重做一点透视统一尺度石砖地（`y = 302..359`）与连续透视延展带**：按 `vx=320, vy=60` 一点透视投影铺设统一世界尺度的错缝石砖，产出 `tiles/floor-pavers.png`、`side-left.png` / `side-right.png`（各 `320×360`）与 `floor-bottom-tile.png`（`640×420`）
 - [x] **实机预览与问题修复**：修复第 5 排 2px 粗黑线（改离散行/列跳变严格 1px）、修复竖长桌面屏底部回卷（扩展至 `640×420` + 关闭纵向重复）与左侧延展带对齐偏移
-- [x] **收入代码与同步文档**：将整套透视铺地与延展带生成逻辑写入 `scripts/pave-floor.lua`，并同步更新 `docs/ARCHITECTURE.md`、`docs/EDITING_GUIDE.md` 与 `README.md`（本地运行一次 `npm.cmd run art:repave` 即可同步重建 `study-master.aseprite`）
+- [x] **收入代码与同步文档**：将整套透视铺地与延展带生成逻辑写入 `scripts/pave-floor.lua`，并同步更新 `docs/design/ARCHITECTURE.md`、`docs/guides/EDITING_GUIDE.md` 与 `README.md`（本地运行一次 `npm.cmd run art:repave` 即可同步重建 `study-master.aseprite`）
 
 ---
 
@@ -53,4 +53,4 @@
 
 - [x] **整合一键铺设与导出命令**：`npm.cmd run art:repave` / `art:export` 已同步更新核心底图与 4 个延展带素材，`side-left.png` / `side-right.png` 地面区域自动叠加 `props/floor-shade.png` 左右边缘冷影，彻底消除 21:9 明暗接缝
 - [x] **多比例与多设备实测**：通过 Chrome 实测 8 种视口（`1920×1080`、`1280×720`、`1440×900`、`1024×768`、`820×1080`、`2560×1080`、`900×640`、`390×844`），修复移动端边缘热点标签防裁切、触屏关闭按钮热区扩大与可滚动弹窗 `×` 避让滚动条（`14×13` 便签内容后续合并进 News，保持简洁不额外偏移）
-- [x] **同步文档**：已更新 [EDITING_GUIDE.md](EDITING_GUIDE.md) 的 Tile 说明，并在 [ROADMAP.md](ROADMAP.md) 勾选完成项
+- [x] **同步文档**：已更新 [EDITING_GUIDE.md](../guides/EDITING_GUIDE.md) 的 Tile 说明，并在 [ROADMAP.md](../ROADMAP.md) 勾选完成项

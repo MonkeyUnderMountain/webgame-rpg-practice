@@ -30,13 +30,13 @@ artwork/study/room/study-master.aseprite (640×360, 4 帧循环时间轴，纯�
 
 ## 2. 页面入口与运行时
 
-1. [`index.html`](../index.html) 定义书房画布（`#study-view` / `#study-scene` / `#study-art`）、顶部导航、右下角页脚、阅读弹窗（`#section-dialog`）与门外风景弹窗（`#door-dialog`）。
-2. [`src/main.ts`](../src/main.ts) 加载本地打包的像素字体（`Pixelify Sans` 500/600/700 负责标题与导航，`VT323` 负责正文与小号文字），并依次挂载：
+1. [`index.html`](../../index.html) 定义书房画布（`#study-view` / `#study-scene` / `#study-art`）、顶部导航、右下角页脚、阅读弹窗（`#section-dialog`）与门外风景弹窗（`#door-dialog`）。
+2. [`src/main.ts`](../../src/main.ts) 加载本地打包的像素字体（`Pixelify Sans` 500/600/700 负责标题与导航，`VT323` 负责正文与小号文字），并依次挂载：
    - `mountStudy()`：底图、四周延展带、模块化零件、SVG 描边和热点；
    - `mountMusic()`：背景音乐开关；
    - `mountReadingPanel()`：五个学术栏目和公告板便签；
    - `mountDoorDialog()`：门外风景弹窗。
-3. [`src/study.ts`](../src/study.ts) 读取 [`src/study-scene.json`](../src/study-scene.json)：
+3. [`src/study.ts`](../../src/study.ts) 读取 [`src/study-scene.json`](../../src/study-scene.json)：
    - 核心画布按 640×360 逻辑坐标缩放，所有零件用百分比绝对定位；
    - 多帧零件使用横向 Sprite Sheet + CSS `steps(N)` 播放整数像素帧动画；
    - 六栏目、便签与交互零件（如黑板擦）共享同一个 SVG 青蓝轮廓层，悬停标签统一显示在物件正上方；
@@ -46,7 +46,7 @@ artwork/study/room/study-master.aseprite (640×360, 4 帧循环时间轴，纯�
 
 ## 3. 多屏幕比例适配与四周延展带（方案 A + 策略 1）
 
-核心书房固定为 **640×360**，所有家具、光影、热点和 Aseprite 图层坐标都不随屏幕比例变动。为了在不同比例屏幕下既不裁切家具、又不留黑边，[`src/study.ts`](../src/study.ts) 采用 **四周 4 延展带** 机制：
+核心书房固定为 **640×360**，所有家具、光影、热点和 Aseprite 图层坐标都不随屏幕比例变动。为了在不同比例屏幕下既不裁切家具、又不留黑边，[`src/study.ts`](../../src/study.ts) 采用 **四周 4 延展带** 机制：
 
 1. **核心画布缩放（策略 1）**  
    `fitStudyToScene()` 按 `scale = Math.min(width / 640, height / 360)` 计算 `#study-art` 的尺寸与居中偏移 `(left, top)`：
@@ -65,13 +65,13 @@ artwork/study/room/study-master.aseprite (640×360, 4 帧循环时间轴，纯�
 
 ## 4. 一点透视地面铺设与墙地衔接
 
-房间内采用室内连贯地面（无悬空平台台阶、无墙脚青苔），全部家具与光影在 [`scripts/init-study-master.lua`](../scripts/init-study-master.lua) 中通过 `SHIFT_Y = 24` 统一下移，为上方顶栏和拱窗顶留出充足砖墙呼吸空间：
+房间内采用室内连贯地面（无悬空平台台阶、无墙脚青苔），全部家具与光影在 [`scripts/init-study-master.lua`](../../scripts/init-study-master.lua) 中通过 `SHIFT_Y = 24` 统一下移，为上方顶栏和拱窗顶留出充足砖墙呼吸空间：
 
 - **垂直分层（`640×360`）**：
   - `y = 0..291`：石砖墙（由 `wall-tile.png` 无缝铺成，贴近踢脚上方 4px 微压暗）；
   - `y = 292..301`：10px 规整凿石踢脚条石（`plinth-stones.png`），以 1px 受光上倒角和底部接触阴影隔开垂直冷石墙与水平暖灰地；
   - `y = 302..359`：统一世界尺度的一点透视错缝石砖地面。
-- **一点透视投影算法（[`scripts/pave-floor.lua`](../scripts/pave-floor.lua)）**：
+- **一点透视投影算法（[`scripts/pave-floor.lua`](../../scripts/pave-floor.lua)）**：
   - 取房间中轴灭点 `(VX = 320, VY = 60)`、墙脚线 `Y_WALL = 302`，每个像素 `(wx, wy)` 按真实射影映射回世界坐标：
     - 深度 `Z(wy) = FZ / (wy - VY)`，行号 `rowF = (Z_AT_WALL - Z) / ROW_PITCH_Z`；
     - 水平坐标 `xWorld = ((wx - VX) / (wy - VY)) * FX + stagger`（奇数行错缝 `0.5`）。
@@ -83,7 +83,7 @@ artwork/study/room/study-master.aseprite (640×360, 4 帧循环时间轴，纯�
 
 ## 5. 六个栏目热点、便签与可交互零件（含 `cycle-prop` 切换机制）
 
-[`scripts/export-study.lua`](../scripts/export-study.lua) 的 `SECTION_SPECS` 将六大栏目直接绑定到对应的可见家具图层，导出时**自动读取家具实时 Alpha 合成 640×360 `hotspots.png` 并计算包围盒**（因此在 Aseprite 中挪动家具后热点与描边自动跟随；`99_hotspot_mask` 仅作为缺图层时的回退备份）：
+[`scripts/export-study.lua`](../../scripts/export-study.lua) 的 `SECTION_SPECS` 将六大栏目直接绑定到对应的可见家具图层，导出时**自动读取家具实时 Alpha 合成 640×360 `hotspots.png` 并计算包围盒**（因此在 Aseprite 中挪动家具后热点与描边自动跟随；`99_hotspot_mask` 仅作为缺图层时的回退备份）：
 
 | 栏目 | 物件 | 实时 Alpha 来源图层 |
 | --- | --- | --- |
@@ -117,7 +117,7 @@ artwork/study/room/study-master.aseprite (640×360, 4 帧循环时间轴，纯�
       └─ 5. 焦点收尾：若 `hovered === spot.id`（鼠标点击），调用 `hotspot.blur()` 防止移开鼠标后标签滞留；键盘 Tab+Enter 时 `hovered` 为空，自动保留焦点便于连按切换
 ```
 
-关键实现细节（[`src/study.ts`](../src/study.ts) & [`src/style.css`](../src/style.css)）：
+关键实现细节（[`src/study.ts`](../../src/study.ts) & [`src/style.css`](../../src/style.css)）：
 - **预挂载全状态零闪烁**：多状态零件的所有状态 `<img>` 在初始化时都会挂进同一个 `.study-prop` 容器（导出脚本已按联合包围盒统一尺寸与坐标），切换时只改 `hidden`，零网络抖动。
 - **初始化与 `localStorage` 校验**：挂载时优先读取 `localStorage` 中保存的 `stateId`，并校验它仍存在于当前 `stateOrder`（防止日后删减黑板图后越界或白屏），最终以 `activeStateId` 决定初始显示哪张图（而不是写死 `prop.defaultState`）。
 - **无障碍与减少动态效果**：`src/style.css` 末尾的 `@media (prefers-reduced-motion: reduce)` 会自动关闭 `.is-redrawing` 动效，切图本身仍正常工作。
@@ -127,11 +127,11 @@ artwork/study/room/study-master.aseprite (640×360, 4 帧循环时间轴，纯�
 ## 6. 像素弹窗 UI、路由与分栏目皮肤扩展口
 
 1. **三层极简弹窗结构**：`dialog.panel[data-panel="..."] > .panel-box > (button.panel-close + div.panel-body)`。
-   - `.panel-box` 使用 3× 导出的九宫格像素框 [`panel-frame.png`](../public/art/study/ui/panel-frame.png)（`32×32` 逻辑像素，四角切片 `12` → `border-image-slice: 36 fill`），边宽按 `calc(12 * var(--px))` 与书房像素同步缩放；
-   - `.panel-close` 使用 `11×11` 双态精灵图 [`panel-close.png`](../public/art/study/ui/panel-close.png)，悬停切换亮青蓝态，按下下移 `1 * var(--px)`；
+   - `.panel-box` 使用 3× 导出的九宫格像素框 [`panel-frame.png`](../../public/art/study/ui/panel-frame.png)（`32×32` 逻辑像素，四角切片 `12` → `border-image-slice: 36 fill`），边宽按 `calc(12 * var(--px))` 与书房像素同步缩放；
+   - `.panel-close` 使用 `11×11` 双态精灵图 [`panel-close.png`](../../public/art/study/ui/panel-close.png)，悬停切换亮青蓝态，按下下移 `1 * var(--px)`；
    - `.panel-body` 带有 `tabindex="-1" autofocus` 且隐藏聚焦外框，确保 `<dialog>.showModal()` 打开时默认聚焦正文容器（可直接方向键滚动、`Esc` 关闭），避免右上角 `×` 按钮首次打开被抢焦点并出现外框。
-2. **分栏目独立皮肤扩展口**：[`src/readingPanel.ts`](../src/readingPanel.ts) 打开栏目或便签时会自动设置 `dialog.dataset.panel`（`profile` / `notes` / `news` / `research` / `quests` / `notice`），门外弹窗固定为 `data-panel="door"`。后续为任意栏目设计独立视觉时，只需在 [`src/style.css`](../src/style.css) 用 `.panel[data-panel="..."]` 覆写 `--panel-frame` 等变量即可。
-3. **路由与音乐**：点击物件、顶部导航或直接访问 `#notes` 等锚点均与浏览器历史同步；关闭时清锚点并移开场景焦点。[`src/music.ts`](../src/music.ts) 控制默认关闭的背景音乐，淡入淡出并在切后台标签页时自动暂停。
+2. **分栏目独立皮肤扩展口**：[`src/readingPanel.ts`](../../src/readingPanel.ts) 打开栏目或便签时会自动设置 `dialog.dataset.panel`（`profile` / `notes` / `news` / `research` / `quests` / `notice`），门外弹窗固定为 `data-panel="door"`。后续为任意栏目设计独立视觉时，只需在 [`src/style.css`](../../src/style.css) 用 `.panel[data-panel="..."]` 覆写 `--panel-frame` 等变量即可。
+3. **路由与音乐**：点击物件、顶部导航或直接访问 `#notes` 等锚点均与浏览器历史同步；关闭时清锚点并移开场景焦点。[`src/music.ts`](../../src/music.ts) 控制默认关闭的背景音乐，淡入淡出并在切后台标签页时自动暂停。
 
 ---
 

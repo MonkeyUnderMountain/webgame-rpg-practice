@@ -99,7 +99,7 @@ npm.cmd run art:init     # 从 room-base.png + props/ + layout.json 重建 study
 
 回到项目后，直接按以下技术落点开工即可：
 
-1. ~~**黑板多幅数学图点击切换**~~（**已完成**：已打通 `chalkboard-diagram` 多状态联合包围盒导出、`chalkboard-eraser` 独立交互热区、`cycle-prop` 切换 + CSS 擦除重绘动效 + `localStorage` 记忆；后续扩充 `d3`/`d4` 的步骤已沉淀到 [docs/EDITING_GUIDE.md](EDITING_GUIDE.md)）
+1. ~~**黑板多幅数学图点击切换**~~（**已完成**：已打通 `chalkboard-diagram` 多状态联合包围盒导出、`chalkboard-eraser` 独立交互热区、`cycle-prop` 切换 + CSS 擦除重绘动效 + `localStorage` 记忆；后续扩充 `d3`/`d4` 的步骤已沉淀到 [guides/EDITING_GUIDE.md](guides/EDITING_GUIDE.md)）
 2. **显示器屏幕动态（推荐下一项）**
    - 可将 `prop_monitor_pulse` 升级为更丰富的 4–8 帧像素动画，或增加多状态循环（正弦波 / 极简轨道图 / 像素小彩蛋），保持低频克制并遵循 `prefers-reduced-motion: reduce`。
 3. **窗外轻度动态氛围（缓慢飘云）**
@@ -118,14 +118,16 @@ npm.cmd run art:init     # 从 room-base.png + props/ + layout.json 重建 study
 
 ---
 
-## 6. 项目文档地图
+## 6. 项目文档地图（入口 / Guides / Design 分离）
 
-| 文档 | 什么时候看它 |
-| --- | --- |
-| [**docs/HANDOFF.md**](HANDOFF.md)（本文） | **隔一段时间回来第一时间看**：当前状态、铁律、图层栈、下一步施工入口 |
-| [**docs/ROADMAP.md**](ROADMAP.md) | 查各阶段勾选进度、后续灵感与 Non-goals 边界 |
-| [**docs/ART_DIRECTION.md**](ART_DIRECTION.md) | 查视觉主题、三光源色板、材质规范与物件设计基准 |
-| [**docs/EDITING_GUIDE.md**](EDITING_GUIDE.md) | 要进 Aseprite 改图、挪坐标、加便签、改 Tile、换 UI 框或改栏目 HTML 时查操作手册 |
-| [**docs/ARCHITECTURE.md**](ARCHITECTURE.md) | 要改前端运行时（`src/study.ts`、`src/hotspotMask.ts`、弹窗、四周延展带或透视算法）时查实现原理 |
-| [**docs/TILED_AND_LAYOUT_PLAN.md**](TILED_AND_LAYOUT_PLAN.md) | 回顾多比例扩屏（方案 A + 策略 1）与墙地 Tiled 精修全过程 |
-| [**README.md**](../README.md) | 仓库对外总览与快速上手说明 |
+| 分类 | 文档 | 什么时候看它 |
+| --- | --- | --- |
+| **总入口** | [**docs/HANDOFF.md**](HANDOFF.md)（本文） | **隔一段时间回来第一时间看**：当前状态、铁律、图层栈、下一步施工入口 |
+| **总入口** | [**docs/ROADMAP.md**](ROADMAP.md) | 查各阶段勾选进度、后续灵感与 Non-goals 边界 |
+| **Guide** | [**docs/guides/EDITING_GUIDE.md**](guides/EDITING_GUIDE.md) | 要进 Aseprite 改图、挪坐标、加便签、加黑板图、改 Tile、换 UI 框或改栏目 HTML 时查操作手册 |
+| **Guide** | [**docs/guides/NODEJS_GUIDE.md**](guides/NODEJS_GUIDE.md) | 想理清项目里哪些文件/命令归 Node.js、Vite、`tsc` 还是 Aseprite Lua 接管时看 |
+| **Design** | [**docs/design/ARCHITECTURE.md**](design/ARCHITECTURE.md) | 要改前端运行时（`src/study.ts`、`src/hotspotMask.ts`、弹窗、四周延展带、透视算法或 `cycle-prop`）时查实现原理 |
+| **Design** | [**docs/design/ART_DIRECTION.md**](design/ART_DIRECTION.md) | 查视觉主题、三光源色板、材质规范与物件设计基准 |
+| **Design** | [**docs/design/TILED_AND_LAYOUT_PLAN.md**](design/TILED_AND_LAYOUT_PLAN.md) | 回顾多比例扩屏（方案 A + 策略 1）与墙地 Tiled 精修设计方案 |
+| **Design** | [**docs/design/OUTSIDE_SCENE_DESIGN.md**](design/OUTSIDE_SCENE_DESIGN.md) | 查门外全屏像素风景改造、窗景联动、大画幅像素渐进方案与阶段四多风景/动态/主角兼容架构 |
+| **项目概览** | [**README.md**](../README.md) | 仓库对外总览与快速上手说明 |
