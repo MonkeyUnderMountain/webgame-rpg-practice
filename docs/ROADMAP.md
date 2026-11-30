@@ -50,7 +50,7 @@
 
 ### Step 2.4（进行中）· 场景微交互与动态氛围
 - [x] **黑板内容更新与多图切换**：已将默认黑板替换为节点三次曲线爆破图（`prop_chalkboard_d1`），新增 Poncelet 闭链/椭圆曲线图（`prop_chalkboard_d2`）；将黑板擦拆为独立交互零件（`prop_chalkboard_eraser`），支持点击循环切图、擦除重绘动画、`localStorage` 状态记忆与动态页码标签，并同步精简公告板为 `Seminars` 便签（后续随时可按 `d3` / `d4` 继续扩充）
-- [-] **替换门外占位图（升级全屏门外视图）**：升级 `#door-dialog` 为全屏像素风景舞台（晴天 / 山谷 / 花海 / 背影，视最终画稿联动 `window-view.png`），预留多风景与阶段四动态/主角兼容，详见子设计文档 [design/OUTSIDE_SCENE_DESIGN.md](design/OUTSIDE_SCENE_DESIGN.md)
+- [x] **替换门外占位图（升级全屏门外视图）**：已定稿贴合书房风格的 2D 横版 RPG 漂浮绿地与哥特浮空城（`public/art/study/outside/sky-islands.jpg`）并移除旧占位 `outside.svg`；新增数据驱动配置 `src/outsideScenes.ts` 与全屏舞台控制器 `src/outsideView.ts`，将 `#door-dialog` 升级为带淡入转场、冷青蓝返回按钮、底部短注与多风景自动切换预留槽的全屏视图（窗内浮空城精修留至下一项「窗外飘云」一并处理），详见子设计文档 [design/OUTSIDE_SCENE_DESIGN.md](design/OUTSIDE_SCENE_DESIGN.md)
 - [ ] **窗外轻度动态氛围**：在窗景中加入缓慢飘动的云层等细微循环动效
 - [ ] **更换剑的图片**：渎神的孽剑？
 - [ ] **挂灯点亮与熄灭**：点击壁灯可切换火苗动画的点亮/熄灭状态，或在不同氛围下自动切换

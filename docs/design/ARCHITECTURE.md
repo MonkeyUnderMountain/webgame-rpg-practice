@@ -30,12 +30,12 @@ artwork/study/room/study-master.aseprite (640×360, 4 帧循环时间轴，纯�
 
 ## 2. 页面入口与运行时
 
-1. [`index.html`](../../index.html) 定义书房画布（`#study-view` / `#study-scene` / `#study-art`）、顶部导航、右下角页脚、阅读弹窗（`#section-dialog`）与门外风景弹窗（`#door-dialog`）。
+1. [`index.html`](../../index.html) 定义书房画布（`#study-view` / `#study-scene` / `#study-art`）、顶部导航、右下角页脚、阅读弹窗（`#section-dialog`）与全屏门外风景舞台（`#door-dialog`）。
 2. [`src/main.ts`](../../src/main.ts) 加载本地打包的像素字体（`Pixelify Sans` 500/600/700 负责标题与导航，`VT323` 负责正文与小号文字），并依次挂载：
    - `mountStudy()`：底图、四周延展带、模块化零件、SVG 描边和热点；
    - `mountMusic()`：背景音乐开关；
    - `mountReadingPanel()`：五个学术栏目和公告板便签；
-   - `mountDoorDialog()`：门外风景弹窗。
+   - `mountOutsideView()`（[`src/outsideView.ts`](../../src/outsideView.ts) + [`src/outsideScenes.ts`](../../src/outsideScenes.ts)）：全屏门外像素风景舞台与多风景预留切换器。
 3. [`src/study.ts`](../../src/study.ts) 读取 [`src/study-scene.json`](../../src/study-scene.json)：
    - 核心画布按 640×360 逻辑坐标缩放，所有零件用百分比绝对定位；
    - 多帧零件使用横向 Sprite Sheet + CSS `steps(N)` 播放整数像素帧动画；
@@ -130,8 +130,9 @@ artwork/study/room/study-master.aseprite (640×360, 4 帧循环时间轴，纯�
    - `.panel-box` 使用 3× 导出的九宫格像素框 [`panel-frame.png`](../../public/art/study/ui/panel-frame.png)（`32×32` 逻辑像素，四角切片 `12` → `border-image-slice: 36 fill`），边宽按 `calc(12 * var(--px))` 与书房像素同步缩放；
    - `.panel-close` 使用 `11×11` 双态精灵图 [`panel-close.png`](../../public/art/study/ui/panel-close.png)，悬停切换亮青蓝态，按下下移 `1 * var(--px)`；
    - `.panel-body` 带有 `tabindex="-1" autofocus` 且隐藏聚焦外框，确保 `<dialog>.showModal()` 打开时默认聚焦正文容器（可直接方向键滚动、`Esc` 关闭），避免右上角 `×` 按钮首次打开被抢焦点并出现外框。
-2. **分栏目独立皮肤扩展口**：[`src/readingPanel.ts`](../../src/readingPanel.ts) 打开栏目或便签时会自动设置 `dialog.dataset.panel`（`profile` / `notes` / `news` / `research` / `quests` / `notice`），门外弹窗固定为 `data-panel="door"`。后续为任意栏目设计独立视觉时，只需在 [`src/style.css`](../../src/style.css) 用 `.panel[data-panel="..."]` 覆写 `--panel-frame` 等变量即可。
-3. **路由与音乐**：点击物件、顶部导航或直接访问 `#notes` 等锚点均与浏览器历史同步；关闭时清锚点并移开场景焦点。[`src/music.ts`](../../src/music.ts) 控制默认关闭的背景音乐，淡入淡出并在切后台标签页时自动暂停。
+2. **分栏目独立皮肤扩展口**：[`src/readingPanel.ts`](../../src/readingPanel.ts) 打开栏目或便签时会自动设置 `dialog.dataset.panel`（`profile` / `notes` / `news` / `research` / `quests` / `notice`）。后续为任意栏目设计独立视觉时，只需在 [`src/style.css`](../../src/style.css) 用 `.panel[data-panel="..."]` 覆写 `--panel-frame` 等变量即可。
+3. **全屏门外风景舞台（`#door-dialog`）**：复用原生 `<dialog class="outside-stage">`（保留 `Esc` 退出与底层惰性隔离），内部采用 `.outside-viewport`（`tabindex="-1" autofocus`）承载三层结构——`.outside-canvas`（`object-fit: cover` + `focalPoint` 锚点）、`.outside-vignette`（边缘微暗角）与 `.outside-hud`（左上返回、底部短注、右下多风景切换槽）。当 [`OUTSIDE_SCENES`](../../src/outsideScenes.ts) 超过 1 条时自动显示右下切换按钮，详情见 [OUTSIDE_SCENE_DESIGN.md](OUTSIDE_SCENE_DESIGN.md)。
+4. **路由与音乐**：点击物件、顶部导航或直接访问 `#notes` 等锚点均与浏览器历史同步；关闭时清锚点并移开场景焦点。[`src/music.ts`](../../src/music.ts) 控制默认关闭的背景音乐，淡入淡出并在切后台标签页时自动暂停。
 
 ---
 

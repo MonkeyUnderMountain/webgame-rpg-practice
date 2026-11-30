@@ -193,7 +193,7 @@
 ## 4. 修改栏目正文、门外风景与背景音乐
 
 - **五个学术栏目**：直接编辑 [`content/home/`](../../content/home/) 下对应的 HTML（`profile.html`、`notes.html`、`news.html`、`research.html`、`quests.html`），刷新后检查物件点击、顶部导航和 `#hash` 锚点。
-- **门外风景**：替换 [`public/art/study/outside.svg`](../../public/art/study/outside.svg)（推荐 16:9 横图），并更新 [`index.html`](../../index.html) 中 `#door-dialog` 内的 `<img>` 与 `<figcaption>`。
+- **门外风景**：将 16:9 风景图放入 [`public/art/study/outside/`](../../public/art/study/outside/)（源稿归档于 `artwork/study/outside/`），然后编辑 [`src/outsideScenes.ts`](../../src/outsideScenes.ts) 中的 `OUTSIDE_SCENES`（可修改 `image`、`caption` 与竖屏裁切锚点 `focalPoint`；追加第 2 条以上场景时，门外右下角会自动出现切换按钮，无需改 HTML）。
 - **背景音乐**：替换 [`public/audio/study/medieval-abbey.mp3`](../../public/audio/study/medieval-abbey.mp3) 时同步更新 `<audio>` 源文件、页脚署名和 [`CREDITS.md`](../../CREDITS.md)。
 
 ---

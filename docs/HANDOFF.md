@@ -15,8 +15,8 @@
 | **Step 2.1 · 全局光影重构与浮空城堡** | **已完成** | 暗黑哥特环境压暗与 Contact AO、静态铁壳+独立 4 帧火苗壁灯、透视暖金窗光、窗外浮空城堡、四周延展带向外压暗渐变 |
 | **Step 2.2 · 门窗石雕、家具精修与管线升级** | **已完成** | 门/窗框 3D 凿石对齐墙体（保留大量手修石缝）、基于窗洞真实距离场的定向受光、书柜顶冠与卷轴、深胡桃木家具与现代电脑/转椅 Z-buffer 融合、**纯材质/氛围/定向光三层分离**、Aseprite 优先双向无损管线（`art:sync` / `art:repave` / 实时 Alpha 热点） |
 | **Step 2.3 · 奇幻与生活道具落地** | **已完成** | 黑板下锻铁壁挂横置哥特大剑、纸箱旁笔直落地铁座辉石星象法杖、书柜第 3 层暗格 4 帧悬浮青蓝八面体水晶（黄铜四面体移至书顶、移除小蓝药水）、书本旁墨水瓶羽毛笔、避开转椅滑轮的一点透视暗酒红旧地毯、壁灯地面纯径向暖光去砖缝 |
-| **Step 2.4 · 场景微交互与动态氛围** | **进行中（黑板多图切换已完成）** | 已完成：黑板替换为节点曲线爆破图（`d1`）+ Poncelet 闭链图（`d2`）、拆出独立黑板擦（`prop_chalkboard_eraser`）实现点击切图/擦除动效/`localStorage` 记忆、公告板更新为 `Seminars` 便签；待继续：显示器动态、窗外飘云、彩蛋物件反馈、可选界面音效 |
-| **阶段三 · v1.0 上线发布收尾** | **暂缓（2.4 后统一做）** | 替换 `outside.svg` / `favicon.ico` / 占位音乐并压缩体积、分离便签美术与内容、审校 `content/home/` 与 `Side quests`/`Side Quests` 大小写、清理未用 `@fontsource` 字体包 |
+| **Step 2.4 · 场景微交互与动态氛围** | **进行中（黑板多图 + 全屏门外视图已完成）** | 已完成：黑板爆破图（`d1`）+ Poncelet 闭链图（`d2`）与黑板擦点击切图；推门升级全屏 2D 漂浮绿地风景舞台（`src/outsideScenes.ts` / `src/outsideView.ts`，已移除 `outside.svg`）；待继续：窗外飘云（+ 顺手细化窗内浮空城）、更换大剑、壁灯开关、彩蛋交互、界面音效、显示器动态 |
+| **阶段三 · v1.0 上线发布收尾** | **暂缓（2.4 后统一做）** | 替换 `favicon.svg` / 占位音乐并压缩体积、分离便签美术与内容、审校 `content/home/` 与 `Side quests`/`Side Quests` 大小写、清理未用 `@fontsource` 字体包 |
 
 - 当前最终视觉基线可随时查看：[public/art/study/preview.png](../public/art/study/preview.png)（`1920×1080` 完整合成预览图）。
 - 最新同步坐标清单：[artwork/study/room/layout.json](../artwork/study/room/layout.json)（32 个 1× 零件 + 1 张便签）。
@@ -100,19 +100,17 @@ npm.cmd run art:init     # 从 room-base.png + props/ + layout.json 重建 study
 回到项目后，直接按以下技术落点开工即可：
 
 1. ~~**黑板多幅数学图点击切换**~~（**已完成**：已打通 `chalkboard-diagram` 多状态联合包围盒导出、`chalkboard-eraser` 独立交互热区、`cycle-prop` 切换 + CSS 擦除重绘动效 + `localStorage` 记忆；后续扩充 `d3`/`d4` 的步骤已沉淀到 [guides/EDITING_GUIDE.md](guides/EDITING_GUIDE.md)）
-2. **显示器屏幕动态（推荐下一项）**
-   - 可将 `prop_monitor_pulse` 升级为更丰富的 4–8 帧像素动画，或增加多状态循环（正弦波 / 极简轨道图 / 像素小彩蛋），保持低频克制并遵循 `prefers-reduced-motion: reduce`。
-3. **窗外轻度动态氛围（缓慢飘云）**
-   - 可在 `10_beyond` 内拆出独立云层（或用 `window-frame` 作天然遮罩，在 `zIndex = 0` 的 `window-view` 之上、`window-frame` `zIndex = 1` 之下用极慢 CSS 位移渲染 1× 像素云层），完全不会溢出石窗框。
-4. **彩蛋物件轻量点击反馈**
-   - 候选物件：书柜第 3 层的**悬浮青蓝八面体水晶** / **黄铜四面体**、黑板下**横挂哥特大剑**、**辉石星象法杖**、桌上**翻开的书**或**显示器**。
-   - 实现思路：复用 `src/study.ts` 现有的 `interactive: true` 独立零件 Alpha 命中管线（与 `notice-paper` 同源机制），扩充 `PropActionSpec` 支持轻量气泡批注 / 状态切换，并确保 `priority` 低于或避让六大主栏目热区（例如大剑、法杖完全在主栏目空白区，零冲突）。
-5. **极轻界面音效（可选）**
-   - 接入极轻 Web Audio 合成音或短音频（打开弹窗、关闭、切换黑板粉笔），跟随 [`src/music.ts`](../src/music.ts) 的静音/音量状态，且遵循首次交互解锁策略。
+2. ~~**替换门外占位图 & 全屏门外风景视图**~~（**已完成**：定稿 `public/art/study/outside/sky-islands.jpg` 并移除 `outside.svg`，新增 `src/outsideScenes.ts` / `src/outsideView.ts` 与全屏 `.outside-stage` UI，详情见 [design/OUTSIDE_SCENE_DESIGN.md](design/OUTSIDE_SCENE_DESIGN.md)）
+3. **窗外轻度动态氛围（推荐下一项）**
+   - 在 `10_beyond` 内拆出独立云层（用 `window-frame` `zIndex = 1` 作天然石窗框遮罩，在 `window-view` `zIndex = 0` 之上用极慢 CSS 位移渲染 1× 像素云层），并顺手细化窗内浮空城堡呼应门外 `sky-islands.jpg`。
+4. **更换大剑、壁灯点亮/熄灭与彩蛋物件反馈**
+   - 更换黑板下大剑美术（如《渎神》孽剑风格）、壁灯点击切换点亮/熄灭、为黄铜四面体/悬浮水晶/大剑/法杖/古书等物件补充轻量点击反馈（复用 `src/study.ts` 的 `interactive: true` Alpha 命中管线）。
+5. **显示器屏幕动态 & 极轻界面音效（可选）**
+   - 升级 `prop_monitor_pulse` 帧动画或点击切换画面；接入极轻 Web Audio 合成音跟随 [`src/music.ts`](../src/music.ts) 静音状态。
 
 ### 阶段三（v1.0 上线前收尾，等 2.4 定稿后再统一做）
-- 替换 [`public/art/study/outside.svg`](../public/art/study/outside.svg) 占位门外风景图并更新 [`index.html`](../index.html) `#door-dialog` 图注；
-- 压缩 [`public/audio/study/medieval-abbey.mp3`](../public/audio/study/medieval-abbey.mp3)（当前约 `5.4 MB` → 建议压至 `~1.5 MB`）；
+- 替换 [`public/favicon.svg`](../public/favicon.svg) 与占位背景音乐 [`public/audio/study/medieval-abbey.mp3`](../public/audio/study/medieval-abbey.mp3)（并压缩体积至 `~1.5 MB`）；
+- 分离公告板便签美术与正文内容（避免改字必开 Aseprite）；
 - 审校 [`content/home/`](../content/home/) 下五个栏目的真实文案与外链，并统一 `Side quests` / `Side Quests` 大小写；
 - 按需清理 [`package.json`](../package.json) 中未使用的 `@fontsource` 字体包（`cinzel`、`space-grotesk`、`eb-garamond`，当前仅使用 `pixelify-sans` 和 `vt323`）。
 

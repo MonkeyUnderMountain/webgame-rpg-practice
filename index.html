@@ -63,16 +63,17 @@
       </div>
     </dialog>
 
-    <dialog class="panel" id="door-dialog" data-panel="door" aria-labelledby="door-title">
-      <div class="panel-box">
-        <button type="button" class="panel-close" id="close-door" aria-label="Close view">×</button>
-        <div class="panel-body" tabindex="-1" autofocus>
-          <p class="panel-kicker">BEYOND THE DOOR</p>
-          <h2 id="door-title">Outside the study</h2>
-          <figure>
-            <img src="./art/study/outside.svg" alt="Twilight view beyond the study door" width="960" height="540" />
-            <figcaption>A quiet glimpse beyond the study door. A scenic photograph or illustration will take this place later.</figcaption>
-          </figure>
+    <!-- 全屏门外风景舞台：具体风景与图注由 src/outsideView.ts 按 OUTSIDE_SCENES 渲染。 -->
+    <dialog class="outside-stage" id="door-dialog" aria-labelledby="door-title">
+      <div class="outside-viewport" tabindex="-1" autofocus>
+        <h2 id="door-title" class="sr-only">Outside the study</h2>
+        <!-- on canvas, will be rendered by src/outsideView.ts based on OUTSIDE_SCENES -->
+        <div class="outside-canvas"></div>
+        <div class="outside-vignette" aria-hidden="true"></div>
+        <div class="outside-hud">
+          <button type="button" id="close-door" class="outside-back">← Back to study</button>
+          <p class="outside-caption" id="door-caption"></p>
+          <div class="outside-controls" id="door-controls" hidden></div>
         </div>
       </div>
     </dialog>

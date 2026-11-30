@@ -84,7 +84,7 @@ The five written sections are plain HTML in [`content/home/`](content/home/):
 
 Edit the HTML, then refresh the page and check the matching object, the top navigation, and the `#profile` / `#notes` / `#news` / `#research` / `#quests` URL anchors.
 
-The door scroll uses [`public/art/study/outside.svg`](public/art/study/outside.svg). Replace that file or update the `<img>` in the `#door-dialog` block of [`index.html`](index.html).
+The fullscreen view beyond the door is data-driven via [`src/outsideScenes.ts`](src/outsideScenes.ts) and [`src/outsideView.ts`](src/outsideView.ts) (currently displaying [`public/art/study/outside/sky-islands.jpg`](public/art/study/outside/sky-islands.jpg)). Adding more entries to `OUTSIDE_SCENES` automatically enables a corner scene switcher.
 
 ## Build for production
 
@@ -101,7 +101,7 @@ This type-checks the TypeScript source and builds the static site into `dist/`.
 | [`artwork/study/room/`](artwork/study/room/) | Aseprite master, 640×360 base, native props and floor tiles |
 | [`artwork/study/references/`](artwork/study/references/) | Furnished stone-room reference and AI lighting study |
 | [`artwork/study/archive/`](artwork/study/archive/) | Retained early concepts, pixel tests and the [hand-traced 320×180 project](artwork/study/archive/perspective-tracing/study-v3-trace-320.aseprite) |
-| `public/art/study/` | Runtime `study.png`, `hotspots.png`, `props/*.png` and `outside.svg` |
+| `public/art/study/` | Runtime `study.png`, `preview.png`, `hotspots.png`, `props/*.png`, `tiles/`, `ui/` and `outside/` |
 | `scripts/` | Aseprite initialization, floor paving and export scripts |
 | `src/` | Scene runtime, hit-mask tracing, parchment panels and music control |
 | `content/home/` | Editable HTML for the five written sections |

@@ -8,6 +8,7 @@ import { mountMusic } from './music';
 import { mountReadingPanel } from './readingPanel';
 import { mountStudy, type SceneManifest } from './study';
 import studySceneData from './study-scene.json';
+import { mountOutsideView } from './outsideView';
 
 function element<T extends HTMLElement>(id: string): T {
   const result = document.getElementById(id);
@@ -15,37 +16,9 @@ function element<T extends HTMLElement>(id: string): T {
   return result as T;
 }
 
-function mountDoorDialog(dialog: HTMLDialogElement) {
-  const closeButton = dialog.querySelector<HTMLButtonElement>('#close-door');
-  const box = dialog.querySelector<HTMLElement>('.panel-box');
-  if (!closeButton || !box) throw new Error('Missing door dialog structure');
-
-  let trigger: HTMLElement | null = null;
-
-  document.querySelectorAll<HTMLButtonElement>('[data-open-door]').forEach((button) => {
-    button.addEventListener('click', () => {
-      trigger = button;
-      if (!dialog.open) dialog.showModal();
-    });
-  });
-
-  closeButton.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', (event) => {
-    if (event.target !== dialog) return;
-    const bounds = box.getBoundingClientRect();
-    const outside = event.clientX < bounds.left || event.clientX > bounds.right
-      || event.clientY < bounds.top || event.clientY > bounds.bottom;
-    if (outside) dialog.close();
-  });
-  dialog.addEventListener('close', () => {
-    trigger?.focus({ preventScroll: true });
-    trigger = null;
-  });
-}
-
 const scene = element('study-scene');
 const art = element('study-art');
 mountStudy(scene, art, studySceneData as SceneManifest);
 mountMusic(element<HTMLAudioElement>('study-music'), element<HTMLButtonElement>('music-toggle'));
 mountReadingPanel(element<HTMLDialogElement>('section-dialog'));
-mountDoorDialog(element<HTMLDialogElement>('door-dialog'));
+mountOutsideView(element<HTMLDialogElement>('door-dialog'));

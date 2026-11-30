@@ -117,26 +117,26 @@ public/art/study/outside/       # 网页运行时加载的成品图（及未来�
 
 ## 3. 分步实施路线
 
-### Phase A（当前 Step 2.4 · 跑通全屏门外视图）
-- [x] 生成 3 版不同构图与气质的 16:9 像素风概念候选图（A 山坡花海小径 / B 哥特石塔露台 / C 无尽花海与积雨云）
-- [ ] **定稿视觉方向与精度**：挑定最终方案（或融合元素微调），并对比「原图高精像素感 vs 量化 1× 像素网格」决定落盘规格
-- [ ] **评估并落地窗景同步**：按最终门外图决定是否微调 `artwork/study/room/props/window-view.png`
-- [ ] **改造 `#door-dialog` 全屏 UI 与配置结构**：新增 `src/outsideScenes.ts`，升级 `index.html`、`src/main.ts`、`src/style.css` 为全屏舞台 + 轻黑幕淡入转场 + 冷青蓝像素返回按钮与底部短注
-- [ ] **多视口验收与构建**：在 `16:9`、`21:9`、`4:3` 和手机竖屏实测安全区裁切、`Esc` 关闭焦点归还与 `prefers-reduced-motion`，跑通 `npm.cmd run build`
+### Phase A（Step 2.4 · 跑通全屏门外视图，已完成）
+- [x] 生成多轮 16:9 像素风概念候选图并归档至 `artwork/study/outside/candidates/`（含粉彩花海、ACG 经典场景与贴合书房画风的 2D 横版漂浮绿地平台）
+- [x] **定稿视觉方向与成品图**：选定贴合书房哥特石门与像素颗粒感的 `sky-islands-2a-refined.jpg`（2D 横版漂浮绿地平台 + 精修浮空哥特城堡 + 像素抖动晴空），优化压缩为 `267 KB` 的 [`public/art/study/outside/sky-islands.jpg`](../../public/art/study/outside/sky-islands.jpg) 并移除旧占位 `outside.svg`
+- [x] **确定窗景联动节奏**：由于定稿图已与现有 `window-view.png` 的晴空、雪山、浮空城天然同源，决定将窗内浮空城细化合并到 Phase B「窗外飘云」时一并处理，避免返工
+- [x] **改造 `#door-dialog` 全屏 UI 与配置结构**：新增 [`src/outsideScenes.ts`](../../src/outsideScenes.ts) 与 [`src/outsideView.ts`](../../src/outsideView.ts)，升级 [`index.html`](../../index.html)、[`src/main.ts`](../../src/main.ts)、[`src/style.css`](../../src/style.css) 为全屏 `.outside-stage` 舞台 + `280ms` 淡入转场 + 左上冷青蓝返回按钮 + 底部短注 + 预留多风景自动切换槽
+- [x] **验收与构建**：完成全屏展示、比例裁切、`Esc` 退出与焦点清理实测，通过 `npm.cmd run build`
 
 ### Phase B（Step 2.4 后续 · 轻度动态氛围）
-- [ ] 窗外 `10_beyond` 拆出独立像素云层，实现极慢循环飘云
-- [ ] 若门外图已转入分层 Aseprite，复用同一套轻量 CSS 飘云 / 花瓣微动机制
+- [ ] 窗外 `10_beyond` 拆出独立像素云层实现极慢循环飘云，并顺手细化窗内浮空城堡与门外 `sky-islands.jpg` 进一步对齐
+- [ ] 若后续将门外图转入分层 Aseprite，复用同一套轻量 CSS 飘云 / 瀑布 / 水晶微动机制
 
 ### Phase C（阶段四 · 长期扩展）
-- [ ] 接入多处门外风景并点亮右下角切换控件
+- [ ] 接入多处门外风景并自动点亮右下角 `View 1/N →` 切换控件（已预埋代码，往 `OUTSIDE_SCENES` 追加条目即可生效）
 - [ ] 接入「晴天 / 黄昏 / 星空」全局氛围键，联动书房光影、窗景与门外默认风景
 - [ ] 补充推门过渡动画与独立主角背影动画层
 
 ---
 
-## 4. 待敲定事项（随做随定）
-1. **构图定稿**：在候选 A / B / C 中选择其一，或指定融合方向（如 B 的哥特石塔露台 + C 的大积雨云与花海密度）。
-2. **像素颗粒度**：选定画稿后实测对比原图直出与 `480×270` / `640×360` 量化 1× 像素版本，择优定稿。
-3. **窗景是否微调**：定稿后再决定是否在 `window-view.png` 底部草坡补上花海点缀。
-4. **图注与 HUD 细节**：确认返回按钮文案（如 `← Back to study`）及是否保留底部一行简短图注。
+## 4. Phase A 已定稿决策记录
+1. **构图与画风**：采用与书房同源的 **2D 横版 RPG 漂浮绿地平台**（[sky-islands-2a-refined.jpg](../../artwork/study/outside/sky-islands-2a-refined.jpg)），左侧直接衔接书房同款哥特尖拱门与青石墙，其余候选图归档于 `artwork/study/outside/candidates/` 供阶段四扩展。
+2. **精度与体积**：先以高精像素风成图直出（`1376×768` 优化 JPG，`267 KB`），后续需要做门外动态分层时再进入档位 2（Aseprite 拆层）。
+3. **裁切与 HUD**：全屏 `object-fit: cover` 配合 `focalPoint: '54% 50%'` 保住竖屏构图中心；保留左上 `← Back to study` 冷青蓝像素返回按钮与底部居中一行短注 `Beyond the study door — floating meadows beneath a quiet sky.`。
+4. **工程实践踩坑记录**：在 `src/outsideView.ts` 中，若在判空 `throw` 之后定义渲染函数，使用箭头函数表达式 `const renderScene = (index: number) => { ... };`（而非会被函数提升的 `function renderScene` 声明），可让 TypeScript 控制流分析保留非空收窄结果，避免 `TS18047`。
