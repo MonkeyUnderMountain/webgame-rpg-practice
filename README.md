@@ -105,7 +105,7 @@ This type-checks the TypeScript source and builds the static site into `dist/`.
 | `scripts/` | Aseprite initialization, floor paving and export scripts |
 | `src/` | Scene runtime, hit-mask tracing, parchment panels and music control |
 | `content/home/` | Editable HTML for the five written sections |
-| `docs/` | [**Resume & handoff**](docs/HANDOFF.md) & [roadmap](docs/ROADMAP.md); **Guides**: [editing guide](docs/guides/EDITING_GUIDE.md), [Node.js & tooling guide](docs/guides/NODEJS_GUIDE.md); **Design**: [architecture](docs/design/ARCHITECTURE.md), [art direction](docs/design/ART_DIRECTION.md), [tiled & layout plan](docs/design/TILED_AND_LAYOUT_PLAN.md), [outside scene design](docs/design/OUTSIDE_SCENE_DESIGN.md) |
+| `docs/` | [**Resume & handoff**](docs/HANDOFF.md) & [roadmap](docs/ROADMAP.md); **Guides**: [editing guide](docs/guides/EDITING_GUIDE.md), [Node.js & tooling guide](docs/guides/NODEJS_GUIDE.md); **Design**: [architecture](docs/design/ARCHITECTURE.md), [art direction](docs/design/ART_DIRECTION.md), [tiled & layout plan](docs/design/TILED_AND_LAYOUT_PLAN.md), [outside scene design](docs/design/OUTSIDE_SCENE_DESIGN.md), [interactions & easter eggs](docs/design/INTERACTIONS_AND_EASTER_EGGS.md) |
 
 ## Credits
 

@@ -128,4 +128,5 @@ npm.cmd run art:init     # 从 room-base.png + props/ + layout.json 重建 study
 | **Design** | [**docs/design/ART_DIRECTION.md**](design/ART_DIRECTION.md) | 查视觉主题、三光源色板、材质规范与物件设计基准 |
 | **Design** | [**docs/design/TILED_AND_LAYOUT_PLAN.md**](design/TILED_AND_LAYOUT_PLAN.md) | 回顾多比例扩屏（方案 A + 策略 1）与墙地 Tiled 精修设计方案 |
 | **Design** | [**docs/design/OUTSIDE_SCENE_DESIGN.md**](design/OUTSIDE_SCENE_DESIGN.md) | 查门外全屏像素风景改造、窗景联动、大画幅像素渐进方案与阶段四多风景/动态/主角兼容架构 |
+| **Design** | [**docs/design/INTERACTIONS_AND_EASTER_EGGS.md**](design/INTERACTIONS_AND_EASTER_EGGS.md) | 查孽刃（Mea Culpa）选型、全屋 A+B+C 彩蛋台词栏、壁灯开关与跨物件联动设计方案 |
 | **项目概览** | [**README.md**](../README.md) | 仓库对外总览与快速上手说明 |

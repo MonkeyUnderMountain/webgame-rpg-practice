@@ -52,9 +52,9 @@
 - [x] **黑板内容更新与多图切换**：已将默认黑板替换为节点三次曲线爆破图（`prop_chalkboard_d1`），新增 Poncelet 闭链/椭圆曲线图（`prop_chalkboard_d2`）；将黑板擦拆为独立交互零件（`prop_chalkboard_eraser`），支持点击循环切图、擦除重绘动画、`localStorage` 状态记忆与动态页码标签，并同步精简公告板为 `Seminars` 便签（后续随时可按 `d3` / `d4` 继续扩充）
 - [x] **替换门外占位图（升级全屏门外视图）**：已定稿贴合书房风格的 2D 横版 RPG 漂浮绿地与哥特浮空城（`public/art/study/outside/sky-islands.jpg`）并移除旧占位 `outside.svg`；新增数据驱动配置 `src/outsideScenes.ts` 与全屏舞台控制器 `src/outsideView.ts`，将 `#door-dialog` 升级为带淡入转场、冷青蓝返回按钮、底部短注与多风景自动切换预留槽的全屏视图（窗内浮空城精修留至下一项「窗外飘云」一并处理），详见子设计文档 [design/OUTSIDE_SCENE_DESIGN.md](design/OUTSIDE_SCENE_DESIGN.md)
 - [ ] **窗外轻度动态氛围**：在窗景中加入缓慢飘动的云层等细微循环动效
-- [ ] **更换剑的图片**：渎神的孽剑？
-- [ ] **挂灯点亮与熄灭**：点击壁灯可切换火苗动画的点亮/熄灭状态，或在不同氛围下自动切换
-- [ ] **彩蛋物件交互**：为书柜黄铜四面体、桌上翻开的书、悬浮水晶、显示器等物件增加轻量的点击反馈或趣味批注
+- [ ] **更换剑的图片**：替换为《渎神》克制古物风孽刃（Mea Culpa，候选 M1–M3 已存档），并同步接入全屋 A+B+C 彩蛋框架，详见 [design/INTERACTIONS_AND_EASTER_EGGS.md](design/INTERACTIONS_AND_EASTER_EGGS.md)
+- [ ] **挂灯点亮与熄灭**：点击壁灯一键同步切换火苗、砖面暖光与边缘反光，并联动暗室限定彩蛋台词（详见 [design/INTERACTIONS_AND_EASTER_EGGS.md](design/INTERACTIONS_AND_EASTER_EGGS.md)）
+- [ ] **彩蛋物件交互**：按 A（底部调查台词栏）+ B（微动效/开关）+ C（跨物件联动，如法杖↔水晶共鸣、孽刃↔黑板图）逐步接入全屋彩蛋物件（详见 [design/INTERACTIONS_AND_EASTER_EGGS.md](design/INTERACTIONS_AND_EASTER_EGGS.md)）
 - [ ] **界面音效（可选）**：为翻开弹窗、点击便签等操作补充极轻的环境/界面音效，并跟随静音状态
 - [ ] **显示器屏幕动态**：在显示器上循环播放一段 acg/数学相关的像素动画或 GIF，或在屏幕上显示随机数学公式/图形
 
