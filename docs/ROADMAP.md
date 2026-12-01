@@ -64,12 +64,13 @@
 
 > 目标：等美术与核心交互基本定型后，再统一替换占位资源、压缩体积并完成公开发布前检查。
 
+- [ ] **独立页面**：采用 Vite 原生多页（MPA）纯 HTML + 像素壳/学术正文双主题（暗色石室 / 亮色纸张）+ 本地 KaTeX 公式，依次落地 Seminars（首站 `Fall 2026`）、Notes/Research 合集与模板/作品专题页，详见 [design/STANDALONE_PAGES_DESIGN.md](design/STANDALONE_PAGES_DESIGN.md)
 - [ ] **替换标签页图标**：用自制像素图替换 `public/favicon.ico`，并更新 `index.html` 中 `<link rel="icon">`
 - [ ] **替换占位音乐**：用自制或授权的哥特/中世纪风格背景音乐替换 `public/audio/study/medieval-abbey.mp3`，并更新 `index.html` 中 `<audio>` 的 `src`
 - [ ] **修改便签逻辑**： 分离美术和内容，通过id或 `data-note` 属性在 `layout.json` 中指定便签内容，便于后续动态更新
 - [ ] **压缩背景音乐体积**：将 `public/audio/study/medieval-abbey.mp3`（当前 ~5.4 MB）转码或裁剪到 ~1.5 MB 左右，加快点击后的首播速度
 - [ ] **统一文案、栏目与文档细节**：审校 `content/home/` 下五个栏目的外链与近况；对齐导航与热点大小写（`Side quests` / `Side Quests`），同步 `docs/guides/EDITING_GUIDE.md` 中关于窗景的描述
-- [ ] **清理未使用的字体依赖（可选）**：确认不再需要后移除早期遗留的 `@fontsource` 字体包（`cinzel`、`space-grotesk`、`eb-garamond`）
+- [ ] **清理未使用的字体依赖（可选）**：独立页面已规划复用 `eb-garamond`（及可选 `space-grotesk`），确认不再需要后可移除未使用的 `@fontsource/cinzel`
 
 ---
 
@@ -78,6 +79,7 @@
 > 更深一层的氛围联动与“推开门”之后的动态体验。
 
 ### 1. 场景氛围与门外动态
+- [ ] **热点独立美术**：为每个热点物件设计独立的美术资源，确保在不同场景下能够灵活切换，提升整体视觉体验
 - [?] **点击窗户切换场景氛围**：支持在「晴天 / 黄昏 / 星空」间切换（或联动本地时间），并在不同氛围下呈现对应的便签或小物件
 - [ ] **开门动画与门外动态风景**：加入开门过渡动画，或为门外风景增加飘动的云、飞鸟、远处灯光等动态元素，让书房更有生气
 - [ ] **门外风景的多样化**：提供多种门外风景选择（如不同季节、不同地点），并允许用户切换，增加趣味性和互动性
