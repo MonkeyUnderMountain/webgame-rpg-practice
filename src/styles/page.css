@@ -1,0 +1,445 @@
+@import './tokens.css';
+
+/* ==========================================================================
+   1. 独立页面主题变量（默认暗色石室，html[data-theme="paper"] 切为暖羊皮纸）
+   ========================================================================== */
+:root {
+  --page-bg: #080c12;
+  --page-surface: #0e1520;
+  --page-surface-alt: #131d2b;
+  --page-border: #2a4052;
+  --page-border-strong: #4a728c;
+  --page-ink: #e4edf2;
+  --page-muted: #8fa5b5;
+  --page-accent: #6ea9bf;
+  --page-accent-bright: #a6d8e8;
+  --page-highlight-bg: #142636;
+  --page-shadow: rgb(4 7 12 / 75%);
+  --page-topbar-bg: rgb(11 17 26 / 94%);
+  --page-wall-opacity: 0.14;
+}
+
+html[data-theme='paper'] {
+  color-scheme: light;
+  --page-bg: #efe9dc;
+  --page-surface: #faf6ee;
+  --page-surface-alt: #f2ecdf;
+  --page-border: #c9bfa9;
+  --page-border-strong: #7b6e57;
+  --page-ink: #1b212a;
+  --page-muted: #586473;
+  --page-accent: #2c5e74;
+  --page-accent-bright: #1c4356;
+  --page-highlight-bg: #e3edf1;
+  --page-shadow: rgb(62 52 36 / 16%);
+  --page-topbar-bg: rgb(245 240 230 / 95%);
+  --page-wall-opacity: 0;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+
+body {
+  position: relative;
+  margin: 0;
+  min-height: 100svh;
+  min-width: 280px;
+  background: var(--page-bg);
+  color: var(--page-ink);
+  font-family: var(--font-prose);
+  font-size: 1.15rem;
+  line-height: 1.7;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+/* 暗色石室模式下的极淡石墙底纹，宽屏两侧透出书房氛围但不干扰正文阅读 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/art/study/tiles/wall-tile.png') repeat;
+  background-size: 192px 192px;
+  image-rendering: pixelated;
+  opacity: var(--page-wall-opacity);
+  transition: opacity 180ms ease;
+}
+
+a { color: var(--page-accent-bright); text-underline-offset: 0.2em; }
+a:hover { color: var(--page-ink); }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--page-accent-bright); outline-offset: 2px; }
+
+/* ==========================================================================
+   2. 粘性像素顶栏（返回书房 + 面包屑 + 页内导航 + 主题切换）
+   ========================================================================== */
+.page-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 2px solid var(--page-border);
+  background: var(--page-topbar-bg);
+  backdrop-filter: blur(6px);
+}
+
+.page-topbar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  width: min(920px, calc(100% - 28px));
+  margin: 0 auto;
+  padding: 10px 0;
+}
+
+.back-link,
+.theme-toggle,
+.pixel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 2px solid var(--page-border-strong);
+  background: var(--page-surface);
+  color: var(--page-ink);
+  font-family: var(--font-pixel);
+  font-size: 0.88rem;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: 0 2px 0 var(--page-shadow);
+  transition: border-color 140ms, color 140ms, background-color 140ms, transform 80ms;
+}
+
+.back-link:hover,
+.theme-toggle:hover,
+.pixel-btn:hover {
+  border-color: var(--page-accent-bright);
+  color: var(--page-accent-bright);
+  background: var(--page-surface-alt);
+}
+
+.back-link:active,
+.theme-toggle:active,
+.pixel-btn:active {
+  transform: translateY(1px);
+}
+
+.page-breadcrumb {
+  color: var(--page-muted);
+  font-family: var(--font-body);
+  font-size: 1.15rem;
+  letter-spacing: 0.03em;
+}
+
+.page-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-left: auto;
+  font-family: var(--font-pixel);
+  font-size: 0.88rem;
+}
+
+.page-nav a {
+  color: var(--page-muted);
+  text-decoration: none;
+  padding-bottom: 2px;
+  border-bottom: 2px solid transparent;
+}
+
+.page-nav a:hover,
+.page-nav a.is-current {
+  color: var(--page-accent-bright);
+  border-bottom-color: var(--page-accent);
+}
+
+/* ==========================================================================
+   3. 主阅读容器与抬头 Hero 信息卡
+   ========================================================================== */
+.page-shell {
+  width: min(880px, calc(100% - 28px));
+  margin: 28px auto 64px;
+}
+
+.page-sheet {
+  border: 2px solid var(--page-border);
+  background: var(--page-surface);
+  box-shadow: 0 6px 0 var(--page-shadow);
+  padding: clamp(22px, 4vw, 44px);
+}
+
+.page-hero {
+  padding-bottom: 24px;
+  border-bottom: 2px solid var(--page-border);
+}
+
+.page-kicker {
+  margin: 0 0 6px;
+  color: var(--page-accent);
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.page-hero h1 {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: clamp(1.65rem, 3.6vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.page-subtitle {
+  margin: 12px 0 0;
+  color: var(--page-muted);
+  font-size: 1.18rem;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  padding: 2px 9px;
+  border: 1px solid var(--page-border-strong);
+  background: var(--page-surface-alt);
+  color: var(--page-accent-bright);
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+}
+
+/* 2×2 像素信息网格（Time / Venue / Organizer / Contact） */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  margin: 20px 0 0;
+  background: var(--page-border);
+  border: 2px solid var(--page-border);
+}
+
+.info-cell {
+  background: var(--page-surface-alt);
+  padding: 12px 14px;
+}
+
+.info-cell dt {
+  color: var(--page-accent);
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.info-cell dd {
+  margin: 2px 0 0;
+  font-size: 1.06rem;
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   4. 正文章节、数学公式与参考文献排版
+   ========================================================================== */
+.page-section {
+  margin-top: 32px;
+  scroll-margin-top: 78px; /* 防止锚点跳转时标题被粘性顶栏遮住 */
+}
+
+.page-section h2 {
+  margin: 0 0 14px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--page-border);
+  font-family: var(--font-pixel);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.page-section h3 {
+  margin: 20px 0 8px;
+  font-family: var(--font-pixel);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.page-section p { margin: 0 0 12px; }
+.page-section ul,
+.page-section ol { margin: 0 0 14px; padding-left: 1.4em; }
+.page-section li { margin-bottom: 6px; }
+
+/* KaTeX 公式：继承主题文字颜色，块级超长公式支持横向滚动防撑破手机屏 */
+.katex { font-size: 1.02em; }
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.35rem;
+}
+
+/* ==========================================================================
+   5. 讨论班日程表组件（Schedule cards + NEXT TALK + 折叠过往讲次）
+   ========================================================================== */
+.schedule-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--page-border);
+}
+
+.schedule-head h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.talk-list {
+  display: grid;
+  gap: 14px;
+}
+
+.talk-card {
+  border: 2px solid var(--page-border);
+  background: var(--page-surface-alt);
+  padding: 15px 18px;
+}
+
+.talk-card.is-next {
+  border-color: var(--page-accent-bright);
+  border-left-width: 5px;
+  background: var(--page-highlight-bg);
+}
+
+.talk-card.is-past {
+  opacity: 0.78;
+}
+
+.talk-card.is-cancelled {
+  border-style: dashed;
+  opacity: 0.68;
+}
+
+.talk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 6px;
+}
+
+.talk-week {
+  padding: 1px 8px;
+  border: 1px solid var(--page-border-strong);
+  background: var(--page-surface);
+  color: var(--page-accent-bright);
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+}
+
+.talk-date {
+  color: var(--page-muted);
+  font-family: var(--font-body);
+  font-size: 1.15rem;
+}
+
+.talk-badge {
+  padding: 1px 8px;
+  background: var(--page-accent);
+  color: #080c12;
+  font-family: var(--font-pixel);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+html[data-theme='paper'] .talk-badge {
+  color: #faf6ee;
+}
+
+.talk-title {
+  margin: 4px 0 4px;
+  font-family: var(--font-prose);
+  font-size: 1.24rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.talk-speaker {
+  margin: 0;
+  color: var(--page-muted);
+  font-size: 1.02rem;
+}
+
+.talk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.talk-abstract {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--page-border);
+}
+
+.talk-abstract summary {
+  cursor: pointer;
+  color: var(--page-accent-bright);
+  font-family: var(--font-pixel);
+  font-size: 0.86rem;
+  user-select: none;
+}
+
+.talk-abstract p {
+  margin: 8px 0 0;
+  font-size: 1.06rem;
+}
+
+.page-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 36px;
+  padding-top: 16px;
+  border-top: 2px solid var(--page-border);
+  color: var(--page-muted);
+  font-family: var(--font-body);
+  font-size: 1.1rem;
+}
+
+/* ==========================================================================
+   6. 响应式与打印样式
+   ========================================================================== */
+@media (max-width: 680px) {
+  .page-breadcrumb { display: none; }
+  .page-nav { width: 100%; margin-left: 0; order: 3; }
+  .theme-toggle { margin-left: auto; }
+  .info-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+}
+
+@media print {
+  body { background: #fff; color: #111; font-size: 11pt; }
+  body::before, .page-topbar, .past-toggle { display: none !important; }
+  .page-shell { width: 100%; margin: 0; }
+  .page-sheet { border: 0; box-shadow: none; padding: 0; background: #fff; }
+  .talk-card { break-inside: avoid; background: #fff; border: 1px solid #999; }
+  a { color: #111; text-decoration: underline; }
+}

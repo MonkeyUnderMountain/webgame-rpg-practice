@@ -1,0 +1,17 @@
+/* ==========================================================================
+   全站共享设计 Token（书房首页与独立页面共用）
+   ========================================================================== */
+:root {
+  color-scheme: dark;
+  --px: 3px;
+  --bg: #080c12;
+  --surface: #0e1520;
+  --ink: #e4edf2;
+  --muted: #8fa5b5;
+  --accent: #6ea9bf;
+  --accent-bright: #a6d8e8;
+  --font-pixel: 'Pixelify Sans', 'Courier New', monospace;
+  --font-body: 'VT323', monospace;
+  --font-prose: 'EB Garamond Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Space Grotesk Variable', system-ui, sans-serif;
+}

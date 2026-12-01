@@ -1,21 +1,10 @@
+@import './styles/tokens.css';
+
 /* ==========================================================================
-   1. 全局变量与基础重置
+   1. 书房首页全局基础设置
    - --px 由 src/study.ts 按当前 640×360 书房缩放比例实时同步，保持像素粒度一致。
-   - 配色采用冷青蓝 / 暗铁石板系，与石墙氛围统一。
-   - 字体分工：标题与大号像素 UI 用 Pixelify Sans，正文与小号文字沿用
-     tianleyang.com 的 VT323 像素字体。
    ========================================================================== */
 :root {
-  color-scheme: dark;
-  --px: 3px;
-  --bg: #080c12;
-  --surface: #0e1520;
-  --ink: #e4edf2;
-  --muted: #8fa5b5;
-  --accent: #6ea9bf;
-  --accent-bright: #a6d8e8;
-  --font-pixel: 'Pixelify Sans', 'Courier New', monospace;
-  --font-body: 'VT323', monospace;
   font-family: var(--font-body);
   font-synthesis: none;
   background: var(--bg);

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Fall 2026 reading seminar on Dynamics on Projective Spaces, organized by Tianle Yang at East China Normal University."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Dynamics on Projective Spaces · Fall 2026 Seminar" />
+    <meta
+      property="og:description"
+      content="Reading seminar on complex dynamics, arithmetic dynamics, and algebraic geometry. Tuesdays 14:00–17:00, Room 123, South Math Building."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Dynamics on Projective Spaces · Tianle Yang</title>
+    <!-- 首屏防闪烁：在样式渲染前读取上次保存的主题（stone / paper） -->
+    <script>
+      try {
+        if (localStorage.getItem('study.pageTheme') === 'paper') {
+          document.documentElement.dataset.theme = 'paper';
+        }
+      } catch {}
+    </script>
+  </head>
+  <!-- data-math="true" 会让 pageShell.ts 按需加载本地 KaTeX 渲染公式 -->
+  <body data-math="true">
+    <header class="page-topbar">
+      <div class="page-topbar-inner">
+        <a class="back-link" href="/">← Back to the Study</a>
+        <span class="page-breadcrumb">The Study / Seminars / Fall 2026</span>
+        <nav class="page-nav" aria-label="Seminar sections">
+          <a href="#overview">Overview</a>
+          <a href="#schedule">Schedule</a>
+          <a href="#prerequisites">Prerequisites</a>
+          <a href="#references">References</a>
+        </nav>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false">☀ Paper</button>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <article class="page-sheet">
+        <header class="page-hero">
+          <p class="page-kicker">Reading Seminar · Fall 2026</p>
+          <h1>Dynamics on Projective Spaces</h1>
+          <p class="page-subtitle">
+            Recent developments connecting complex dynamics, arithmetic dynamics, and algebraic geometry for endomorphisms
+            $f : \mathbb{P}^N \to \mathbb{P}^N$ of degree $d \ge 2$.
+          </p>
+          <ul class="tag-list" aria-label="Topics">
+            <li class="tag">Complex Dynamics</li>
+            <li class="tag">Arithmetic Dynamics</li>
+            <li class="tag">Algebraic Geometry</li>
+          </ul>
+
+          <dl class="info-grid">
+            <div class="info-cell">
+              <dt>Time</dt>
+              <dd>Tuesdays, 14:00–17:00 (Beijing time)<br />Starting October 13, 2026</dd>
+            </div>
+            <div class="info-cell">
+              <dt>Venue</dt>
+              <dd>Room 123, South Math Building<br />East China Normal University</dd>
+            </div>
+            <div class="info-cell">
+              <dt>Organizer</dt>
+              <dd>Tianle Yang</dd>
+            </div>
+            <div class="info-cell">
+              <dt>Contact</dt>
+              <dd><a href="mailto:10211510098@stu.ecnu.edu.cn">10211510098@stu.ecnu.edu.cn</a></dd>
+            </div>
+          </dl>
+        </header>
+
+        <section id="overview" class="page-section">
+          <h2>Overview</h2>
+          <p>
+            This reading seminar explores moduli spaces of dynamical systems on projective spaces, pluripotential theory
+            and Green currents, metrized and adelic line bundles, and equidistribution / bifurcation phenomena in families
+            of rational maps.
+          </p>
+          <p>
+            Graduate students and researchers interested in algebraic geometry, complex geometry, or arithmetic dynamics are
+            warmly welcome to attend or volunteer for a talk.
+          </p>
+        </section>
+
+        <section id="schedule" class="page-section">
+          <div class="schedule-head">
+            <h2>Schedule</h2>
+            <button type="button" class="pixel-btn past-toggle" data-past-toggle hidden></button>
+          </div>
+
+          <div class="talk-list">
+            <article class="talk-card" data-date="2026-10-13">
+              <div class="talk-head">
+                <span class="talk-week">Week 01</span>
+                <time class="talk-date" datetime="2026-10-13">Oct 13, 2026</time>
+              </div>
+              <h3 class="talk-title">Review of Moduli Problems and Hilbert Schemes</h3>
+              <p class="talk-speaker">Reading: <em>Moduli of Dynamics</em>, subsections 1 &amp; 2</p>
+              <details class="talk-abstract">
+                <summary>Abstract &amp; notes</summary>
+                <p>
+                  Coarse and fine moduli spaces, GIT quotients for $\operatorname{PGL}_{N+1}$-actions, and basic
+                  constructions of Hilbert schemes needed for dynamical moduli.
+                </p>
+              </details>
+            </article>
+
+            <article class="talk-card" data-date="2026-10-20">
+              <div class="talk-head">
+                <span class="talk-week">Week 02</span>
+                <time class="talk-date" datetime="2026-10-20">Oct 20, 2026</time>
+              </div>
+              <h3 class="talk-title">Moduli Spaces and Automorphisms of Dynamical Systems on $\mathbb{P}^N$</h3>
+              <p class="talk-speaker">Reading: <em>Moduli of Dynamics</em>, subsections 3 &amp; 4</p>
+              <details class="talk-abstract">
+                <summary>Abstract &amp; notes</summary>
+                <p>
+                  Construction of the moduli space $\mathcal{M}_d^N = \operatorname{End}_d(\mathbb{P}^N) /\!\!/
+                  \operatorname{PGL}_{N+1}$, finiteness of automorphism groups $\operatorname{Aut}(f)$, and stability
+                  conditions.
+                </p>
+              </details>
+            </article>
+
+            <article class="talk-card" data-date="2026-10-27">
+              <div class="talk-head">
+                <span class="talk-week">Week 03</span>
+                <time class="talk-date" datetime="2026-10-27">Oct 27, 2026</time>
+              </div>
+              <h3 class="talk-title">Review of Complex Geometry I: Forms, Currents, and Potentials</h3>
+              <p class="talk-speaker">Reading: <em>Tools from complex geometry</em></p>
+            </article>
+
+            <article class="talk-card" data-date="2026-11-03">
+              <div class="talk-head">
+                <span class="talk-week">Week 04</span>
+                <time class="talk-date" datetime="2026-11-03">Nov 03, 2026</time>
+              </div>
+              <h3 class="talk-title">Review of Complex Geometry II: Plurisubharmonic Functions and $dd^c$-Calculus</h3>
+              <p class="talk-speaker">Reading: <em>Tools from complex geometry</em></p>
+            </article>
+
+            <article class="talk-card" data-date="2026-11-10">
+              <div class="talk-head">
+                <span class="talk-week">Week 05</span>
+                <time class="talk-date" datetime="2026-11-10">Nov 10, 2026</time>
+              </div>
+              <h3 class="talk-title">Green Currents and Equilibrium Measures</h3>
+              <p class="talk-speaker">Reading: <em>Green currents and equilibrium measures</em></p>
+              <details class="talk-abstract">
+                <summary>Abstract &amp; notes</summary>
+                <p>
+                  Construction of the dynamical Green $(1,1)$-current and equilibrium measure $\mu_f = T_f^N$ for an
+                  endomorphism $f : \mathbb{P}^N \to \mathbb{P}^N$ of algebraic degree $d \ge 2$:
+                </p>
+                $$T_f = \lim_{n \to \infty} d^{-n} (f^n)^* \omega_{\mathrm{FS}}.$$
+              </details>
+            </article>
+
+            <article class="talk-card is-cancelled" data-date="2026-11-17">
+              <div class="talk-head">
+                <span class="talk-week">Week 06</span>
+                <time class="talk-date" datetime="2026-11-17">Nov 17, 2026</time>
+              </div>
+              <h3 class="talk-title">Cancelled</h3>
+              <p class="talk-speaker">No seminar this week.</p>
+            </article>
+
+            <article class="talk-card" data-date="2026-11-24">
+              <div class="talk-head">
+                <span class="talk-week">Week 07</span>
+                <time class="talk-date" datetime="2026-11-24">Nov 24, 2026</time>
+              </div>
+              <h3 class="talk-title">Metrized Line Bundles</h3>
+              <p class="talk-speaker">Reading: <em>Metrized line bundles</em></p>
+              <details class="talk-abstract">
+                <summary>Abstract &amp; notes</summary>
+                <p>
+                  Continuous and semipositive metrics on line bundles over algebraic varieties, canonical dynamical
+                  metrics, and the bridge to arithmetic intersection theory.
+                </p>
+              </details>
+            </article>
+          </div>
+        </section>
+
+        <section id="prerequisites" class="page-section">
+          <h2>Prerequisites</h2>
+          <p>Helpful (though not strictly required) background includes:</p>
+          <ul>
+            <li>
+              <strong>Algebraic Geometry</strong>: basic familiarity at the level of Hartshorne's
+              <em>Algebraic Geometry</em> and Lazarsfeld's <em>Positivity in Algebraic Geometry I</em>.
+            </li>
+            <li>
+              <strong>Complex Geometry</strong>: differential forms, currents, and measures on complex manifolds.
+            </li>
+            <li>
+              <strong>Arithmetic Geometry</strong>: Weil height functions and basic Diophantine geometry.
+            </li>
+            <li>
+              <strong>Dynamics</strong>: general familiarity with complex or arithmetic dynamics.
+            </li>
+          </ul>
+        </section>
+
+        <section id="references" class="page-section">
+          <h2>References</h2>
+          <ul>
+            <li>Joseph H. Silverman, <em>Moduli Spaces and Arithmetic Dynamics</em>, AMS, 2012.</li>
+            <li>
+              Xinyi Yuan and Shou-Wu Zhang, <em>Adelic Line Bundles on Quasi-Projective Varieties</em>, Princeton
+              University Press.
+            </li>
+            <li>Laura DeMarco, <em>Dynamical Moduli Spaces and Elliptic Curves</em>, Ann. Fac. Sci. Toulouse Math.</li>
+            <li>
+              Charles Favre and Mattias Jonsson, <em>The Valuative Tree</em>, and works on Lyapunov exponents and
+              bifurcation currents.
+            </li>
+            <li>
+              Patrick Ingram, Rohini Ramadas, and Joseph H. Silverman,
+              <em>Sparsity of Postcritically Finite Maps of $\mathbb{P}^1$ and Beyond: A Complex Analytic Approach</em>.
+            </li>
+            <li>
+              Related papers by Thomas Gauthier, Johan Taflin, Gabriel Vigny, Zhuchao Ji, Jiarui Song, Junyi Xie, Alon
+              Levy, Yujie Luo, Sheng Meng, and Robin Zhang.
+            </li>
+          </ul>
+        </section>
+
+        <footer class="page-footer">
+          <span>© 2026 Tianle Yang · East China Normal University</span>
+          <span><a href="#top">Back to top ↑</a> · <a href="/">Return to the Study</a></span>
+        </footer>
+      </article>
+    </main>
+
+    <script type="module" src="/src/pages/seminar.ts"></script>
+  </body>
+</html>
