@@ -190,9 +190,13 @@
 
 ---
 
-## 4. 修改栏目正文、门外风景与背景音乐
+## 4. 修改栏目正文、独立页面、门外风景与背景音乐
 
 - **五个学术栏目**：直接编辑 [`content/home/`](../../content/home/) 下对应的 HTML（`profile.html`、`notes.html`、`news.html`、`research.html`、`quests.html`），刷新后检查物件点击、顶部导航和 `#hash` 锚点。
+- **独立页面（讨论班 / 专题页）**：
+  - 讨论班页面示例在 [`Seminars/Fall26/dynamics-on-projective-spaces.html`](../../Seminars/Fall26/dynamics-on-projective-spaces.html)：每周报告用 `<article class="talk-card" data-date="YYYY-MM-DD">` 书写，摘要放进 `<details class="talk-abstract">`，有讲义 PDF 时添加 `<div class="talk-actions"><a class="pixel-btn" href="...">Notes PDF</a></div>`；URL 附加 `?today=2026-11-05` 可模拟任意日期检查 `NEXT TALK` 与过往讲次折叠；
+  - 需要数学公式的独立页在 `<body>` 上标 `data-math="true"` 即可自动启用本地 KaTeX（`$...$` 行内、`$$...$$` 块级）；
+  - 新增任意独立 `.html` 页面后，[`vite.config.mjs`](../../vite.config.mjs) 会自动扫描纳入构建，无需修改配置文件（详见 [STANDALONE_PAGES_DESIGN.md](../design/STANDALONE_PAGES_DESIGN.md)）。
 - **门外风景**：将 16:9 风景图放入 [`public/art/study/outside/`](../../public/art/study/outside/)（源稿归档于 `artwork/study/outside/`），然后编辑 [`src/outsideScenes.ts`](../../src/outsideScenes.ts) 中的 `OUTSIDE_SCENES`（可修改 `image`、`caption` 与竖屏裁切锚点 `focalPoint`；追加第 2 条以上场景时，门外右下角会自动出现切换按钮，无需改 HTML）。
 - **背景音乐**：替换 [`public/audio/study/medieval-abbey.mp3`](../../public/audio/study/medieval-abbey.mp3) 时同步更新 `<audio>` 源文件、页脚署名和 [`CREDITS.md`](../../CREDITS.md)。
 

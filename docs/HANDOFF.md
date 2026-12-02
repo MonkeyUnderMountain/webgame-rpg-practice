@@ -16,7 +16,7 @@
 | **Step 2.2 · 门窗石雕、家具精修与管线升级** | **已完成** | 门/窗框 3D 凿石对齐墙体（保留大量手修石缝）、基于窗洞真实距离场的定向受光、书柜顶冠与卷轴、深胡桃木家具与现代电脑/转椅 Z-buffer 融合、**纯材质/氛围/定向光三层分离**、Aseprite 优先双向无损管线（`art:sync` / `art:repave` / 实时 Alpha 热点） |
 | **Step 2.3 · 奇幻与生活道具落地** | **已完成** | 黑板下锻铁壁挂横置哥特大剑、纸箱旁笔直落地铁座辉石星象法杖、书柜第 3 层暗格 4 帧悬浮青蓝八面体水晶（黄铜四面体移至书顶、移除小蓝药水）、书本旁墨水瓶羽毛笔、避开转椅滑轮的一点透视暗酒红旧地毯、壁灯地面纯径向暖光去砖缝 |
 | **Step 2.4 · 场景微交互与动态氛围** | **进行中（黑板多图 + 全屏门外视图已完成）** | 已完成：黑板爆破图（`d1`）+ Poncelet 闭链图（`d2`）与黑板擦点击切图；推门升级全屏 2D 漂浮绿地风景舞台（`src/outsideScenes.ts` / `src/outsideView.ts`，已移除 `outside.svg`）；待继续：窗外飘云（+ 顺手细化窗内浮空城）、更换大剑、壁灯开关、彩蛋交互、界面音效、显示器动态 |
-| **阶段三 · v1.0 上线发布收尾** | **暂缓（2.4 后统一做）** | 独立页面（Vite MPA + 双主题 + KaTeX，已定方案）、替换 `favicon.svg` / 占位音乐并压缩体积、分离便签美术与内容、审校 `content/home/` 与 `Side quests`/`Side Quests` 大小写、清理未用字体包（`cinzel`） |
+| **阶段三 · v1.0 上线发布收尾** | **推进中（独立页 Phase 1+2 已完成）** | 已完成：独立页 Vite MPA 底座（`vite.config.mjs`）、暗色 TUI 皮肤（`VT323`+`EB Garamond`+本地 KaTeX）与首站 `Seminars/Fall26/dynamics-on-projective-spaces.html` 双向闭环；待做：Notes/专题独立页、替换 `favicon.svg` / 占位音乐并压缩体积、分离便签美术与内容、审校 `content/home/` 与大小写、清理未用字体包 |
 
 - 当前最终视觉基线可随时查看：[public/art/study/preview.png](../public/art/study/preview.png)（`1920×1080` 完整合成预览图）。
 - 最新同步坐标清单：[artwork/study/room/layout.json](../artwork/study/room/layout.json)（32 个 1× 零件 + 1 张便签）。
@@ -108,12 +108,12 @@ npm.cmd run art:init     # 从 room-base.png + props/ + layout.json 重建 study
 5. **显示器屏幕动态 & 极轻界面音效（可选）**
    - 升级 `prop_monitor_pulse` 帧动画或点击切换画面；接入极轻 Web Audio 合成音跟随 [`src/music.ts`](../src/music.ts) 静音状态。
 
-### 阶段三（v1.0 上线前收尾，等 2.4 定稿后再统一做）
-- 落地独立页面（Seminars / Notes 合集 / 专题页，采用 Vite 原生 MPA + 像素壳/学术正文双主题 + 本地 KaTeX，详见 [design/STANDALONE_PAGES_DESIGN.md](design/STANDALONE_PAGES_DESIGN.md)）；
+### 阶段三（v1.0 上线前收尾，独立页底座已落地，其余等 2.4 定稿后统一做）
+- **独立页面（Phase 1+2 已完成，Phase 3 按需扩展）**：已完成 `vite.config.mjs` 多页自动扫描、暗色石室 TUI 皮肤（`VT323` + `EB Garamond` + 本地 KaTeX）及首站 [`Seminars/Fall26/dynamics-on-projective-spaces.html`](../Seminars/Fall26/dynamics-on-projective-spaces.html) 与首页闭环；后续按需扩充 Notes/Research 合集与模板/作品页，详见 [design/STANDALONE_PAGES_DESIGN.md](design/STANDALONE_PAGES_DESIGN.md)；
 - 替换 [`public/favicon.svg`](../public/favicon.svg) 与占位背景音乐 [`public/audio/study/medieval-abbey.mp3`](../public/audio/study/medieval-abbey.mp3)（并压缩体积至 `~1.5 MB`）；
 - 分离公告板便签美术与正文内容（避免改字必开 Aseprite）；
 - 审校 [`content/home/`](../content/home/) 下五个栏目的真实文案与外链，并统一 `Side quests` / `Side Quests` 大小写；
-- 按需清理 [`package.json`](../package.json) 中未使用的 `@fontsource/cinzel` 字体包（`eb-garamond` 与 `space-grotesk` 留作独立页面学术排版字体）。
+- 按需清理 [`package.json`](../package.json) 中未使用的 `@fontsource/cinzel`（及若后续不用的 `@fontsource-variable/space-grotesk`；`eb-garamond` 已在独立页启用）。
 
 ---
 
@@ -130,5 +130,5 @@ npm.cmd run art:init     # 从 room-base.png + props/ + layout.json 重建 study
 | **Design** | [**docs/design/TILED_AND_LAYOUT_PLAN.md**](design/TILED_AND_LAYOUT_PLAN.md) | 回顾多比例扩屏（方案 A + 策略 1）与墙地 Tiled 精修设计方案 |
 | **Design** | [**docs/design/OUTSIDE_SCENE_DESIGN.md**](design/OUTSIDE_SCENE_DESIGN.md) | 查门外全屏像素风景改造、窗景联动、大画幅像素渐进方案与阶段四多风景/动态/主角兼容架构 |
 | **Design** | [**docs/design/INTERACTIONS_AND_EASTER_EGGS.md**](design/INTERACTIONS_AND_EASTER_EGGS.md) | 查孽刃（Mea Culpa）选型、全屋 A+B+C 彩蛋台词栏、壁灯开关与跨物件联动设计方案 |
-| **Design** | [**docs/design/STANDALONE_PAGES_DESIGN.md**](design/STANDALONE_PAGES_DESIGN.md) | 查独立页面（Seminars / Notes 合集 / 专题页）的 Vite MPA 架构、双主题排版与本地 KaTeX 公式方案 |
+| **Design** | [**docs/design/STANDALONE_PAGES_DESIGN.md**](design/STANDALONE_PAGES_DESIGN.md) | 查独立页面（Seminars / Notes 合集 / 专题页）的 Vite MPA 架构、暗色石室 TUI 皮肤与本地 KaTeX 公式方案 |
 | **项目概览** | [**README.md**](../README.md) | 仓库对外总览与快速上手说明 |

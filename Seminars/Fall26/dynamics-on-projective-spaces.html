@@ -15,14 +15,6 @@
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Dynamics on Projective Spaces · Tianle Yang</title>
-    <!-- 首屏防闪烁：在样式渲染前读取上次保存的主题（stone / paper） -->
-    <script>
-      try {
-        if (localStorage.getItem('study.pageTheme') === 'paper') {
-          document.documentElement.dataset.theme = 'paper';
-        }
-      } catch {}
-    </script>
   </head>
   <!-- data-math="true" 会让 pageShell.ts 按需加载本地 KaTeX 渲染公式 -->
   <body data-math="true">
@@ -36,7 +28,6 @@
           <a href="#prerequisites">Prerequisites</a>
           <a href="#references">References</a>
         </nav>
-        <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false">☀ Paper</button>
       </div>
     </header>
 

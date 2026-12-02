@@ -86,6 +86,8 @@ Edit the HTML, then refresh the page and check the matching object, the top navi
 
 The fullscreen view beyond the door is data-driven via [`src/outsideScenes.ts`](src/outsideScenes.ts) and [`src/outsideView.ts`](src/outsideView.ts) (currently displaying [`public/art/study/outside/sky-islands.jpg`](public/art/study/outside/sky-islands.jpg)). Adding more entries to `OUTSIDE_SCENES` automatically enables a corner scene switcher.
 
+Standalone long-form pages (such as [`Seminars/Fall26/dynamics-on-projective-spaces.html`](Seminars/Fall26/dynamics-on-projective-spaces.html)) are built natively as a Vite multi-page app via [`vite.config.mjs`](vite.config.mjs), sharing the dark stone TUI theme (`src/styles/page.css`, `VT323` + `EB Garamond`) and opt-in local KaTeX math (`src/pages/math.ts`) without adding any bundle weight to the main study homepage.
+
 ## Build for production
 
 ```powershell
@@ -103,8 +105,9 @@ This type-checks the TypeScript source and builds the static site into `dist/`.
 | [`artwork/study/archive/`](artwork/study/archive/) | Retained early concepts, pixel tests and the [hand-traced 320×180 project](artwork/study/archive/perspective-tracing/study-v3-trace-320.aseprite) |
 | `public/art/study/` | Runtime `study.png`, `preview.png`, `hotspots.png`, `props/*.png`, `tiles/`, `ui/` and `outside/` |
 | `scripts/` | Aseprite initialization, floor paving and export scripts |
-| `src/` | Scene runtime, hit-mask tracing, parchment panels and music control |
-| `content/home/` | Editable HTML for the five written sections |
+| `src/` | Scene runtime, hit-mask tracing, panels, outside view, and standalone page shell / KaTeX modules |
+| `content/home/` | Editable HTML for the five homepage section panels |
+| [`Seminars/`](Seminars/) | Standalone seminar pages auto-discovered by [`vite.config.mjs`](vite.config.mjs) |
 | `docs/` | [**Resume & handoff**](docs/HANDOFF.md) & [roadmap](docs/ROADMAP.md); **Guides**: [editing guide](docs/guides/EDITING_GUIDE.md), [Node.js & tooling guide](docs/guides/NODEJS_GUIDE.md); **Design**: [architecture](docs/design/ARCHITECTURE.md), [art direction](docs/design/ART_DIRECTION.md), [tiled & layout plan](docs/design/TILED_AND_LAYOUT_PLAN.md), [outside scene design](docs/design/OUTSIDE_SCENE_DESIGN.md), [interactions & easter eggs](docs/design/INTERACTIONS_AND_EASTER_EGGS.md), [standalone pages design](docs/design/STANDALONE_PAGES_DESIGN.md) |
 
 ## Credits

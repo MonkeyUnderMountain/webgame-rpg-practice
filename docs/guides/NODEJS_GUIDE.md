@@ -40,11 +40,12 @@
 
 | 文件 / 目录 | 归谁直接执行或读取 | 具体起什么作用 |
 | --- | --- | --- |
-| [`package.json`](../../package.json) | `npm` / Node.js | **项目总控清单**：<br>1. `scripts` 定义 7 条快捷命令（`dev` / `build` / `preview` / `art:*`）；<br>2. `dependencies` 声明打包进网页的本地 `@fontsource` 字体包；<br>3. `devDependencies` 声明只在本地运行的 `vite` 与 `typescript`；<br>4. `"type": "module"` 声明本项目默认使用 ESM（`import`/`export`）语法 |
+| [`package.json`](../../package.json) | `npm` / Node.js | **项目总控清单**：<br>1. `scripts` 定义 7 条快捷命令（`dev` / `build` / `preview` / `art:*`）；<br>2. `dependencies` 声明打包进网页的本地 `@fontsource` 字体包与按需公式库 `katex`；<br>3. `devDependencies` 声明只在本地运行的 `vite` 与 `typescript`；<br>4. `"type": "module"` 声明本项目默认使用 ESM（`import`/`export`）语法 |
 | [`package-lock.json`](../../package-lock.json) | `npm` | **依赖版本锁文件**：锁定 `node_modules/` 中所有直接与间接包的精确版本号和哈希，保证换电脑也能装出完全一致的构建环境（无需手改） |
-| `node_modules/` | Node.js / Vite / `tsc` | **本地安装目录**：存放 Vite、TypeScript 编译器与字体包源码；已被 [`.gitignore`](../../.gitignore) 忽略，不进 Git |
+| `node_modules/` | Node.js / Vite / `tsc` | **本地安装目录**：存放 Vite、TypeScript 编译器、字体包与 `katex` 源码；已被 [`.gitignore`](../../.gitignore) 忽略，不进 Git |
 | [`tsconfig.json`](../../tsconfig.json) | `tsc`（运行在 Node 上） | **TypeScript 类型检查规则**：控制 `npm.cmd run build` 第一步 `tsc --noEmit`。其中 `"noEmit": true` 表示只查错、不生成 JS（转译交给 Vite）；`"resolveJsonModule": true` 允许直接 `import` `study-scene.json`；`"types": ["vite/client"]` 让 `?raw` 导入和 `import.meta.env.BASE_URL` 合法 |
-| [`scripts/export-study.mjs`](../../scripts/export-study.mjs) | `node` 直接运行 | **项目里唯一一份我们自己写的纯 Node.js 脚本**，是全部 `art:*` 美术命令的统一入口：<br>1. 自动创建 `public/art/study/{props,tiles,ui}` 等输出目录；<br>2. 自动探测本机 `Aseprite.exe` 安装位置（可用环境变量 `ASEPRITE_PATH` 覆盖）；<br>3. 解析 `--sync` / `--repave` / `--init` 参数，通过 Node 的 `child_process.spawnSync` 按顺序调用本机 Aseprite 无头执行对应 `.lua` 脚本，并把输出日志原样印回终端 |
+| [`vite.config.mjs`](../../vite.config.mjs) | Vite（运行在 Node 上） | **多页（MPA）自动构建配置**：递归扫描项目根目录与 `Seminars/` 等子目录下的所有独立 `.html` 页面（自动排除 `content/`、`dist/`、`public/`、`artwork/` 等目录），注册进 `build.rollupOptions.input`。用 `.mjs` 编写可直接调用 `node:fs` 而不必额外装 `@types/node` |
+| [`scripts/export-study.mjs`](../../scripts/export-study.mjs) | `node` 直接运行 | **美术命令行调度脚本**，是全部 `art:*` 美术命令的统一入口：<br>1. 自动创建 `public/art/study/{props,tiles,ui}` 等输出目录；<br>2. 自动探测本机 `Aseprite.exe` 安装位置（可用环境变量 `ASEPRITE_PATH` 覆盖）；<br>3. 解析 `--sync` / `--repave` / `--init` 参数，通过 Node 的 `child_process.spawnSync` 按顺序调用本机 Aseprite 无头执行对应 `.lua` 脚本，并把输出日志原样印回终端 |
 
 ---
 
@@ -54,16 +55,16 @@
 
 | 文件 / 目录 | Node.js（Vite / `tsc`）对它做了什么 | 最终进入浏览器后变成什么 |
 | --- | --- | --- |
-| [`index.html`](../../index.html) | Vite 的**入口文件**：开发时注入热更新脚本（HMR）；`build` 时把 `<script type="module" src="/src/main.ts">` 自动替换成带内容哈希的压缩 JS/CSS 标签 | `dist/index.html` |
-| [`src/*.ts`](../../src/) | `tsc` 校验类型；Vite 把 TypeScript 剥离类型转译为标准 JS，合并依赖并做 Tree-shaking 与压缩 | `dist/assets/index-*.js` |
-| [`src/style.css`](../../src/style.css) + `@fontsource/*` | Vite 解析 `main.ts` 里的 CSS 与字体导入，抽取并压缩样式、复制 `.woff2`/`.woff` 字体文件 | `dist/assets/index-*.css` + 字体文件 |
+| [`index.html`](../../index.html) 与 [`Seminars/`](../../Seminars/) 等独立 `.html` | Vite 的**多页入口文件**（由 [`vite.config.mjs`](../../vite.config.mjs) 自动发现）：开发时注入热更新脚本（HMR）；`build` 时把 `<script type="module">` 替换为带内容哈希的压缩 JS/CSS 标签，且书房首页与独立页资源彻底隔离 | `dist/index.html`、`dist/Seminars/.../*.html` |
+| [`src/*.ts`](../../src/) 与 `src/pages/*.ts` | `tsc` 校验类型；Vite 把 TypeScript 剥离类型转译为标准 JS，合并依赖并做 Tree-shaking、代码分割（`math.ts` 仅在带 `data-math="true"` 的独立页按需加载）与压缩 | `dist/assets/index-*.js`、各独立页 JS 及按需 `math-*.js` |
+| [`src/style.css`](../../src/style.css)、`src/styles/*.css` + `@fontsource/*` + `katex` | Vite 解析各入口引用的 CSS、字体与 KaTeX 样式，按页面分包压缩，并把 `.woff2`/`.woff` 字体打包到本地 | `dist/assets/*.css` + 本地字体文件（零外部 CDN） |
 | [`src/study-scene.json`](../../src/study-scene.json) | 由 Aseprite 导出脚本生成；Vite 在打包时把它直接编译为 JS 对象内联进 bundle | 内联在 `index-*.js` 里（零额外请求） |
-| [`content/home/*.html`](../../content/home/) | 在 [`src/readingPanel.ts`](../../src/readingPanel.ts) 中通过 Vite 专属后缀 **`?raw`** 导入；Vite 在构建期把五个 HTML 片段直接当纯文本字符串编进 JS | 内联在 `index-*.js` 里（点开弹窗瞬间渲染，无需再发网络请求） |
+| [`content/home/*.html`](../../content/home/) | 在 [`src/readingPanel.ts`](../../src/readingPanel.ts) 中通过 Vite 专属后缀 **`?raw`** 导入；Vite 在构建期把五个 HTML 片段直接当纯文本字符串编进 JS（`vite.config.mjs` 会跳过此目录，不把它当独立网页） | 内联在 `index-*.js` 里（点开弹窗瞬间渲染，无需再发网络请求） |
 | [`public/`](../../public/) | Vite 约定的**原样静态目录**：开发时直接挂载到根路径 `/...`；`build` 时不改名、不压缩，直接原封不动拷贝到 `dist/` 根目录 | `dist/art/...`、`dist/audio/...`、`dist/favicon.svg` |
 | `dist/` | `npm.cmd run build` 的最终纯静态输出目录（已入 `.gitignore`） | 直接部署到 GitHub Pages / Vercel / Cloudflare Pages，**彻底脱离 Node.js** |
 
-> **为什么根目录没有 `vite.config.ts` 也能正常跑？**  
-> 本项目完全遵守 Vite 的零配置默认约定（入口在根目录 `index.html`、静态资源在 `public/`、输出到 `dist/`），所以目前连配置文件都不需要。只有以后需要改部署子路径（如 `base: '/repo-name/'`）或加插件时，才需要在根目录新建 `vite.config.ts`（同样由 Node.js 读取）。
+> **新增独立页面需要改 `vite.config.mjs` 吗？**  
+> 不需要！[`vite.config.mjs`](../../vite.config.mjs) 会在开发与构建时自动扫描非忽略目录下的所有 `.html` 文件。只要新建类似 `Seminars/Spring27/xxx.html` 或 `notes/index.html`，立刻就能被 Vite 识别并打包到对应的 `dist/` 路径下。
 
 ---
 

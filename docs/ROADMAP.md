@@ -64,13 +64,13 @@
 
 > 目标：等美术与核心交互基本定型后，再统一替换占位资源、压缩体积并完成公开发布前检查。
 
-- [ ] **独立页面**：采用 Vite 原生多页（MPA）纯 HTML + 像素壳/学术正文双主题（暗色石室 / 亮色纸张）+ 本地 KaTeX 公式，依次落地 Seminars（首站 `Fall 2026`）、Notes/Research 合集与模板/作品专题页，详见 [design/STANDALONE_PAGES_DESIGN.md](design/STANDALONE_PAGES_DESIGN.md)
+- [-] **独立页面**：已完成 Phase 1+2（`vite.config.mjs` 多页自动扫描、`src/styles/tokens.css` + `src/styles/page.css` 暗色石室 TUI 终端风、`VT323` × `EB Garamond` + 按需本地 KaTeX、首站讨论班 [`Seminars/Fall26/dynamics-on-projective-spaces.html`](../Seminars/Fall26/dynamics-on-projective-spaces.html) 与首页 `News` 双向闭环）；Phase 3（Notes/Research 合集页、模板/作品专题页）待按需扩展，详见 [design/STANDALONE_PAGES_DESIGN.md](design/STANDALONE_PAGES_DESIGN.md)
 - [ ] **替换标签页图标**：用自制像素图替换 `public/favicon.ico`，并更新 `index.html` 中 `<link rel="icon">`
 - [ ] **替换占位音乐**：用自制或授权的哥特/中世纪风格背景音乐替换 `public/audio/study/medieval-abbey.mp3`，并更新 `index.html` 中 `<audio>` 的 `src`
 - [ ] **修改便签逻辑**： 分离美术和内容，通过id或 `data-note` 属性在 `layout.json` 中指定便签内容，便于后续动态更新
 - [ ] **压缩背景音乐体积**：将 `public/audio/study/medieval-abbey.mp3`（当前 ~5.4 MB）转码或裁剪到 ~1.5 MB 左右，加快点击后的首播速度
 - [ ] **统一文案、栏目与文档细节**：审校 `content/home/` 下五个栏目的外链与近况；对齐导航与热点大小写（`Side quests` / `Side Quests`），同步 `docs/guides/EDITING_GUIDE.md` 中关于窗景的描述
-- [ ] **清理未使用的字体依赖（可选）**：独立页面已规划复用 `eb-garamond`（及可选 `space-grotesk`），确认不再需要后可移除未使用的 `@fontsource/cinzel`
+- [ ] **清理未使用的字体依赖（可选）**：独立页面已正式启用 `eb-garamond`，确认不再需要后可移除未使用的 `@fontsource/cinzel`（及若后续不用的 `@fontsource-variable/space-grotesk`）
 
 ---
 
