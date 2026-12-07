@@ -58,7 +58,7 @@
 | `05_atmosphere` | **氛围（背）** | 暗黑哥特冷暗环境压暗与全屋墙地接触阴影（`prop_room_ambient`、`prop_floor_shade`），不含彩色光源 |
 | `08_back_light` | **光照（背）** | 墙地受光：砖面壁灯暖光+纯径向地面暖光（`prop_wall_lamp_glow`）、窗周砖面日光漫反射（`prop_window_bounce`）、透视地面窗光（`prop_window_light`） |
 | `10_beyond/prop_window_view` | 窗外远景 | 晴空、浮空尖塔城堡、雪山与绿谷河流（后续可按晴天/黄昏/星空切换） |
-| `20_furniture` | **纯净物品** | 纯固有材质的窗框、门、黑板框、独立可点击黑板擦（`prop_chalkboard_eraser`）、公告板、纸箱、静态铁艺壁灯壳、横挂哥特大剑（含锻铁壁挂托架）、笔直落地铁座辉石法杖、书桌、电脑、古书、墨水瓶羽毛笔、转椅、哥特书柜（含顶冠/底层卷轴/第 3 层书顶黄铜四面体），以及书柜第 3 层的静态水晶杯座（`prop_crystal_stand`） |
+| `20_furniture` | **纯净物品** | 纯固有材质的窗框、门、黑板框、独立可点击黑板擦（`prop_chalkboard_eraser`）、公告板、纸箱、静态铁艺壁灯壳、黑板下的孽刃（`prop_greatsword`，两根荆棘与剑同层，移动时需对齐砖缝）、笔直落地铁座辉石法杖、书桌、电脑、古书、墨水瓶羽毛笔、转椅、哥特书柜（含顶冠/底层卷轴/第 3 层书顶黄铜四面体），以及书柜第 3 层的静态水晶杯座（`prop_crystal_stand`） |
 | `30_chalkboard` | 黑板多图状态 | 多幅研究方向粉笔图：默认可见的 `prop_chalkboard_d1`（节点曲线爆破）与隐藏备选层 `prop_chalkboard_d2`（Poncelet 闭链）等；点击黑板擦循环切换 |
 | `35_notice_papers` | 可读便签 | 软木板上的可读便签（当前为 `Seminars`）；图层名是标题，User Data 是正文 |
 | `40_lights_and_screens` | 独立微动画 | 三处独立四帧微动效：壁灯火苗（`prop_wall_lamp_flame`，`280ms`）、书柜第 3 层悬浮八面体水晶（`prop_crystal_float`，`520ms`）与屏幕光点（`prop_monitor_pulse`，`900ms`） |

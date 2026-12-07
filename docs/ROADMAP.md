@@ -45,14 +45,14 @@
 
 ### Step 2.3（已完成）· 奇幻与生活道具落地
 - [x] **悬浮青蓝八面体水晶（迁入书柜第 3 层）+ 墨水瓶羽毛笔**：将暗铁黄铜底座与 4 帧慢呼吸悬浮八面体水晶置入书柜第 3 层暗木格内（与移至平装书顶的黄铜四面体组成双展品，移除小蓝药水瓶，独立 `crystal-glow` 照亮暗格）；书桌翻开的古书右侧搭配墨水瓶与羽毛笔，实现全屋左/中右/右三点错落动效节奏
-- [x] **黑板下横挂哥特大剑 + 笔直落地铁座辉石法杖**：在抬高后的黑板下方用一对铆钉锻铁壁挂托架水平悬挂哥特双手大剑；纸箱左侧用锻铁落地杖座稳立笔直的辉石星象法杖，物理重心扎实且零热点冲突
+- [x] **黑板下的挂剑与纸箱旁的辉石法杖**　初版大剑横挂在黑板下方，纸箱左侧的辉石星象法杖由锻铁落地杖座支撑。
 - [x] **一点透视暗纹旧地毯 + 地面纯光晕解耦**：沿 `vx=320, vy=60` 在黑板讲学区与纸箱前铺设暗酒红磨损旧毯（置于 `02_floor_decor` 层、自然承接壁灯暖光与接触阴影，右缘精准收止避开转椅滑轮）；将壁灯地面暖光改为纯径向透明光晕消除地砖重影，并补平书柜顶冠右缘微缺口
 
 ### Step 2.4（进行中）· 场景微交互与动态氛围
 - [x] **黑板内容更新与多图切换**：已将默认黑板替换为节点三次曲线爆破图（`prop_chalkboard_d1`），新增 Poncelet 闭链/椭圆曲线图（`prop_chalkboard_d2`）；将黑板擦拆为独立交互零件（`prop_chalkboard_eraser`），支持点击循环切图、擦除重绘动画、`localStorage` 状态记忆与动态页码标签，并同步精简公告板为 `Seminars` 便签（后续随时可按 `d3` / `d4` 继续扩充）
 - [x] **替换门外占位图（升级全屏门外视图）**：已定稿贴合书房风格的 2D 横版 RPG 漂浮绿地与哥特浮空城（`public/art/study/outside/sky-islands.jpg`）并移除旧占位 `outside.svg`；新增数据驱动配置 `src/outsideScenes.ts` 与全屏舞台控制器 `src/outsideView.ts`，将 `#door-dialog` 升级为带淡入转场、冷青蓝返回按钮、底部短注与多风景自动切换预留槽的全屏视图（窗内浮空城精修留至下一项「窗外飘云」一并处理），详见子设计文档 [design/OUTSIDE_SCENE_DESIGN.md](design/OUTSIDE_SCENE_DESIGN.md)
 - [ ] **窗外轻度动态氛围**：在窗景中加入缓慢飘动的云层等细微循环动效
-- [ ] **更换剑的图片**：替换为《渎神》克制古物风孽刃（Mea Culpa，候选 M1–M3 已存档），并同步接入全屋 A+B+C 彩蛋框架，详见 [design/INTERACTIONS_AND_EASTER_EGGS.md](design/INTERACTIONS_AND_EASTER_EGGS.md)
+- [x] **黑板下的孽刃（Mea Culpa）**　B2 已实装。银灰剑柄保留扭曲者缚于树干的姿态，两根荆棘嵌入上下错开的砖缝。当前为单帧静态装饰。[定稿与试稿归档](design/INTERACTIONS_AND_EASTER_EGGS.md)
 - [ ] **挂灯点亮与熄灭**：点击壁灯一键同步切换火苗、砖面暖光与边缘反光，并联动暗室限定彩蛋台词（详见 [design/INTERACTIONS_AND_EASTER_EGGS.md](design/INTERACTIONS_AND_EASTER_EGGS.md)）
 - [ ] **彩蛋物件交互**：按 A（底部调查台词栏）+ B（微动效/开关）+ C（跨物件联动，如法杖↔水晶共鸣、孽刃↔黑板图）逐步接入全屋彩蛋物件（详见 [design/INTERACTIONS_AND_EASTER_EGGS.md](design/INTERACTIONS_AND_EASTER_EGGS.md)）
 - [ ] **界面音效（可选）**：为翻开弹窗、点击便签等操作补充极轻的环境/界面音效，并跟随静音状态

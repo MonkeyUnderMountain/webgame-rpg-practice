@@ -10,6 +10,8 @@ The study scene is authored and maintained in [`artwork/study/room/study-master.
 
 The artwork combines AI-generated concept foundations with hand-edited pixel-art layers, animations, and mathematical chalkboard diagrams in Aseprite. It is part of this project and is not covered by the MIT software license.
 
+The sword beneath the chalkboard depicts Mea Culpa from The Game Kitchen’s *Blasphemous*. Its pixel-art hilt follows the figure of the Twisted One in the [sword reference](artwork/study/references/MeaCulpa.webp).
+
 ## Music
 
 *Medieval Abbey* by matthewmikemusic, from Pixabay:

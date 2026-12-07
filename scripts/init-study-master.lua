@@ -9,7 +9,7 @@
 --   08_back_light/        (墙地背光：prop_wall_lamp_glow、prop_window_bounce、prop_window_light)
 --   10_beyond/            (窗外远景：prop_window_view，含晴空、远山绿谷与浮空尖塔城堡)
 --   20_furniture/         (纯固有材质家具与道具：窗框、门、黑板框、公告板、纸箱、静态铁艺壁灯壳、
---                          横挂哥特大剑、笔直落地铁座星象法杖、桌、电脑、书、墨水瓶羽毛笔、
+--                          荆棘嵌入砖缝的孽刃、笔直落地铁座星象法杖、桌、电脑、书、墨水瓶羽毛笔、
 --                          转椅、prop_bookcase 书柜组、以及位于书柜第 3 层的静态水晶底座 prop_crystal_stand)
 --   30_chalkboard/        (黑板数学图：prop_chalkboard_d1，后续 Step 2.4 可扩展 d2/d3 多状态)
 --   35_notice_papers/     (三张可读便签：图层名即标题，User Data 即正文)
@@ -194,7 +194,7 @@ local lampX, lampY = posOf("wall-lamp", 111, 103 + SHIFT_Y)
 local deskX, deskY = posOf("desk", 338, 216 + SHIFT_Y)
 local compX, compY = posOf("computer", 362, 173 + SHIFT_Y)
 local bookX, bookY = posOf("book", 456, 214 + SHIFT_Y)
-local swordX, swordY = posOf("greatsword", 148, 214)
+local swordX, swordY = posOf("greatsword", 137, 218)
 local staffX, staffY = posOf("staff", 262, 224)
 local inkX, inkY = posOf("inkwell", 507, 230)
 local standX, standY = posOf("crystal-stand", 599, 231)

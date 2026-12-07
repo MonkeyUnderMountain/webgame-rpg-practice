@@ -1,6 +1,6 @@
 # 场景交互、彩蛋物件与联动系统设计（Interactions & Easter Eggs）
 
-这份文档细化 [ROADMAP.md](../ROADMAP.md) Step 2.4 中的 **更换孽刃美术、挂灯开关、彩蛋物件交互与显示器动态**，采用 **「A 底部调查台词栏 + B 物件微反馈 + C 少数跨物件联动」** 的轻量融合方案，支持分步一点点打磨，零过度设计。
+这份文档记录孽刃 B2 的美术定稿，以及 Step 2.4 尚待实现的壁灯开关、彩蛋物件交互与显示器动态。计划中的彩蛋包含调查台词栏（A）、物件微反馈（B）和跨物件联动（C）。[项目路线图](../ROADMAP.md)
 
 ---
 
@@ -22,7 +22,7 @@
 | 物件 | 图层 / `prop.id` | 热区冲突评估 | 建议 `priority` | 规划交互（A + B + C） |
 | --- | --- | --- | --- | --- |
 | **黑板擦** *(已完成)* | `chalkboard-eraser` | 极小叠压在 `research` 底槽左下 | `16` | `cycle-prop` 循环切黑板数学图 + 擦除重绘动效 + `localStorage` |
-| **孽刃（Mea Culpa）** | `greatsword` | **完全空白区，零冲突**（`149..245, 215..240`） | `14` | **A** 数学家“吾之过错”忏悔短评 + **B** 剑身冷银闪光/红心微亮 + **C** 读取当前黑板图 & 壁灯明暗切换限定台词 |
+| **孽刃（Mea Culpa）** *(当前为静态装饰)* | `greatsword` | 位于六个栏目热区之外。可见像素包围盒为 `x=137..252`、`y=218..242` | `14` | **A** 数学家“吾之过错”忏悔短评 + **B** 剑身冷银闪光 + **C** 随黑板图与壁灯明暗切换台词 |
 | **辉石星象法杖** | `staff` | **完全空白区，零冲突**（`264..279, 224..308`） | `14` | **A** 星环/教鞭趣评 + **B** 杖顶辉石脉冲微光 + **C** **与书柜悬浮水晶跨屋共振闪亮** |
 | **铸铁壁灯** | `wall-lamp` | **完全空白区，零冲突**（`111..128, 127..166`） | `14` | **B** 一键开关灯（同步显隐 `wall-lamp-flame` / `wall-lamp-glow` / `lamp-rim` 并存 `localStorage`）+ **A** 极短环境提示 + **C** 触发全屋暗室状态 |
 | **悬浮青蓝水晶** | `crystal-float`（或联合 `crystal-stand`） | 极小叠压在 `notes` 书柜第 3 层右格（< 2% 面积） | `16` | **A** 书柜摆件短评 + **B** 轻跃/切换青蓝·淡紫·暖金微光（CSS `hue-rotate`）+ **C** 响应法杖共振 & 暗室限定台词 |
@@ -47,7 +47,7 @@
 在前端用极轻的 **CSS 状态类 + 图层组显隐** 实现，不增加复杂 canvas 引擎：
 
 1. **瞬时微反馈（`pulseEffect`）**：给目标 `.study-prop-<id>` 加上短暂类名（`animationend` 自动移除，连续点击用 `offsetWidth` 强制重排重播）：
-   - `effect-glint`（孽刃）：剑身斜掠一道克制亮银/暗红光泽（`brightness` + 细微扫光）；
+   - `effect-glint`（孽刃）沿剑身斜掠一道冷银光泽（`brightness` + 细微扫光）。
    - `effect-resonance`（法杖 / 悬浮水晶 / 水晶辉光）：极轻的青蓝光晕脉冲（`drop-shadow` + 微幅上浮）；
    - `effect-wiggle`（羽毛笔）：`±3deg` 轻颤一下。
 2. **图层组开关（`toggle-group`）**：专用于壁灯等会同时改变多张图层的机关：
@@ -82,21 +82,24 @@ export type RoomInteractionSpec = {
 
 ---
 
-## 4. 孽刃（Mea Culpa）候选美术归档与选型备忘
+## 4. 孽刃（Mea Culpa）定稿与试稿归档
 
-三版 1× 像素源稿及 4× 实景上墙预览已归档至 `artwork/study/room/props/candidates/mea-culpa/`（不参与网页打包）：
+**B2 已实装为单帧静态物件**（`interactive: false`）。剑柄取自参考图中扭曲者缚于树干的剪影，剑根的两根荆棘分别嵌入上下砖缝。[参考图](../../artwork/study/references/MeaCulpa.webp) · [剑柄对照](../../artwork/study/room/props/candidates/mea-culpa/mea-culpa-b2-hilt.png) · [上墙局部](../../artwork/study/room/props/candidates/mea-culpa/mea-culpa-b2-wall.png)
+
+B2 原稿的画布为 `116×32`，放置在 `(137, 212)`。导出按非透明像素裁切，正式 1× 源图为 `116×25`，左上角为 `(137, 218)`。母版图层名为 `prop_greatsword`，网页物件 `greatsword` 使用 `348×75` 的 3× 贴图。[B2 原稿](../../artwork/study/room/props/candidates/mea-culpa/mea-culpa-b2-1x.png) · [1× 源图](../../artwork/study/room/props/greatsword.png) · [场景清单](../../src/study-scene.json)
+
+早期试稿保存在 [候选目录](../../artwork/study/room/props/candidates/mea-culpa/)。
 
 - **M1（`101×29`）**：经典修长荆棘孽刃 × 锻铁双托架（轻盈贴墙）
 - **M2（`106×29`）**：经典荆棘孽刃 × 深胡桃木壁挂展板（与上方黑板框成套，对比度最高）
 - **M3（`104×31`）**：不对称展开翼状荆棘护手 + 菱形深红心 + 极克制暗红血槽（《渎神》高阶孽刃辨识度最强）
-
-定稿其中一版（或组合微调，如 M3 剑身/护手 + M2 深胡桃木展板）后，直接替换 `artwork/study/room/props/greatsword.png` 与母版 `prop_greatsword` 并跑 `art:export` / `art:sync` 即可上线。
+- **B1（`96×25`）**　银灰剑柄与双铁托的初稿。
 
 ---
 
 ## 5. 分步打磨路线（按小步随时验收）
 
-- **Step 1 · 孽刃定稿 + 彩蛋基础框架**：定稿 Mea Culpa 像素并挂上墙；搭建底部 RPG 调查台词栏（`InspectBar`）与 `src/roomInteractions.ts` 骨架；先接通 **孽刃 + 辉石法杖**（立刻体验 A 台词 + B 闪光 + C 法杖水晶共振）。
+- **Step 1 · 彩蛋基础框架**　搭建底部调查台词栏（`InspectBar`）与 `src/roomInteractions.ts`，先为孽刃和辉石法杖接入台词、微动效与法杖水晶共振。
 - **Step 2 · 铸铁壁灯开关机关**：给 `wall-lamp` 开启交互热区并接入 `toggleGroup`，同步开关火苗/墙地暖光/边缘反光，接入 `lampOn` 暗室联动台词。
 - **Step 3 · 书柜水晶、桌面小物与显示器**：依次按需开启 `crystal-float`（含点击微变色/呼吸）、`inkwell` / `book` 与 `computer` 多画面切换。
 - **Step 4（可选）· 极轻界面音效**：用 Web Audio 轻量合成翻弹窗、擦黑板、拨壁灯、触圣物的极轻反馈音，跟随 [`src/music.ts`](../../src/music.ts) 开关状态。

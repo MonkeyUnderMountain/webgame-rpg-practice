@@ -14,8 +14,8 @@
 | **阶段一 · 基础 UI、多比例适配与预览导出** | **已完成** | 冷青蓝哥特九宫格弹窗、8 种桌面/移动视口 Chrome 实测通过、四周同倍率 Tiled 连续透视延展带、手修无缝 `wall-tile.png`、`preview.png` 自动导出并接入 `og:image` |
 | **Step 2.1 · 全局光影重构与浮空城堡** | **已完成** | 暗黑哥特环境压暗与 Contact AO、静态铁壳+独立 4 帧火苗壁灯、透视暖金窗光、窗外浮空城堡、四周延展带向外压暗渐变 |
 | **Step 2.2 · 门窗石雕、家具精修与管线升级** | **已完成** | 门/窗框 3D 凿石对齐墙体（保留大量手修石缝）、基于窗洞真实距离场的定向受光、书柜顶冠与卷轴、深胡桃木家具与现代电脑/转椅 Z-buffer 融合、**纯材质/氛围/定向光三层分离**、Aseprite 优先双向无损管线（`art:sync` / `art:repave` / 实时 Alpha 热点） |
-| **Step 2.3 · 奇幻与生活道具落地** | **已完成** | 黑板下锻铁壁挂横置哥特大剑、纸箱旁笔直落地铁座辉石星象法杖、书柜第 3 层暗格 4 帧悬浮青蓝八面体水晶（黄铜四面体移至书顶、移除小蓝药水）、书本旁墨水瓶羽毛笔、避开转椅滑轮的一点透视暗酒红旧地毯、壁灯地面纯径向暖光去砖缝 |
-| **Step 2.4 · 场景微交互与动态氛围** | **进行中（黑板多图 + 全屏门外视图已完成）** | 已完成：黑板爆破图（`d1`）+ Poncelet 闭链图（`d2`）与黑板擦点击切图；推门升级全屏 2D 漂浮绿地风景舞台（`src/outsideScenes.ts` / `src/outsideView.ts`，已移除 `outside.svg`）；待继续：窗外飘云（+ 顺手细化窗内浮空城）、更换大剑、壁灯开关、彩蛋交互、界面音效、显示器动态 |
+| **Step 2.3 · 奇幻与生活道具落地** | **已完成** | 黑板下横置挂剑、纸箱旁笔直落地铁座辉石星象法杖、书柜第 3 层暗格 4 帧悬浮青蓝八面体水晶（黄铜四面体移至书顶、移除小蓝药水）、书本旁墨水瓶羽毛笔、避开转椅滑轮的一点透视暗酒红旧地毯、壁灯地面纯径向暖光去砖缝 |
+| **Step 2.4 · 场景微交互与动态氛围** | **进行中** | 黑板擦可在爆破图（`d1`）和 Poncelet 闭链图（`d2`）之间切换。门外已接入全屏 2D 漂浮绿地风景（`src/outsideScenes.ts` / `src/outsideView.ts`）。黑板下已换上由荆棘嵌入墙缝的孽刃 Mea Culpa（B2）。待做窗外飘云与窗内浮空城细化、壁灯开关、彩蛋交互、界面音效和显示器动态。 |
 | **阶段三 · v1.0 上线发布收尾** | **推进中（独立页 Phase 1+2 已完成）** | 已完成：独立页 Vite MPA 底座（`vite.config.mjs`）、暗色 TUI 皮肤（`VT323`+`EB Garamond`+本地 KaTeX）与首站 `Seminars/Fall26/dynamics-on-projective-spaces.html` 双向闭环；待做：Notes/专题独立页、替换 `favicon.svg` / 占位音乐并压缩体积、分离便签美术与内容、审校 `content/home/` 与大小写、清理未用字体包 |
 
 - 当前最终视觉基线可随时查看：[public/art/study/preview.png](../public/art/study/preview.png)（`1920×1080` 完整合成预览图）。
@@ -103,8 +103,8 @@ npm.cmd run art:init     # 从 room-base.png + props/ + layout.json 重建 study
 2. ~~**替换门外占位图 & 全屏门外风景视图**~~（**已完成**：定稿 `public/art/study/outside/sky-islands.jpg` 并移除 `outside.svg`，新增 `src/outsideScenes.ts` / `src/outsideView.ts` 与全屏 `.outside-stage` UI，详情见 [design/OUTSIDE_SCENE_DESIGN.md](design/OUTSIDE_SCENE_DESIGN.md)）
 3. **窗外轻度动态氛围（推荐下一项）**
    - 在 `10_beyond` 内拆出独立云层（用 `window-frame` `zIndex = 1` 作天然石窗框遮罩，在 `window-view` `zIndex = 0` 之上用极慢 CSS 位移渲染 1× 像素云层），并顺手细化窗内浮空城堡呼应门外 `sky-islands.jpg`。
-4. **更换大剑、壁灯点亮/熄灭与彩蛋物件反馈**
-   - 更换黑板下大剑美术（如《渎神》孽剑风格）、壁灯点击切换点亮/熄灭、为黄铜四面体/悬浮水晶/大剑/法杖/古书等物件补充轻量点击反馈（复用 `src/study.ts` 的 `interactive: true` Alpha 命中管线）。
+4. **壁灯开关与彩蛋物件反馈**
+   - 孽刃当前是单帧静态物件（`greatsword`）。后续可复用 `src/study.ts` 的 Alpha 命中为孽刃、法杖、古书、黄铜四面体和悬浮水晶补充点击反馈，并接入壁灯开关。
 5. **显示器屏幕动态 & 极轻界面音效（可选）**
    - 升级 `prop_monitor_pulse` 帧动画或点击切换画面；接入极轻 Web Audio 合成音跟随 [`src/music.ts`](../src/music.ts) 静音状态。
 
@@ -129,6 +129,6 @@ npm.cmd run art:init     # 从 room-base.png + props/ + layout.json 重建 study
 | **Design** | [**docs/design/ART_DIRECTION.md**](design/ART_DIRECTION.md) | 查视觉主题、三光源色板、材质规范与物件设计基准 |
 | **Design** | [**docs/design/TILED_AND_LAYOUT_PLAN.md**](design/TILED_AND_LAYOUT_PLAN.md) | 回顾多比例扩屏（方案 A + 策略 1）与墙地 Tiled 精修设计方案 |
 | **Design** | [**docs/design/OUTSIDE_SCENE_DESIGN.md**](design/OUTSIDE_SCENE_DESIGN.md) | 查门外全屏像素风景改造、窗景联动、大画幅像素渐进方案与阶段四多风景/动态/主角兼容架构 |
-| **Design** | [**docs/design/INTERACTIONS_AND_EASTER_EGGS.md**](design/INTERACTIONS_AND_EASTER_EGGS.md) | 查孽刃（Mea Culpa）选型、全屋 A+B+C 彩蛋台词栏、壁灯开关与跨物件联动设计方案 |
+| **Design** | [**docs/design/INTERACTIONS_AND_EASTER_EGGS.md**](design/INTERACTIONS_AND_EASTER_EGGS.md) | 查孽刃 B2 定稿与试稿归档、全屋 A+B+C 彩蛋台词栏、壁灯开关与跨物件联动设计方案 |
 | **Design** | [**docs/design/STANDALONE_PAGES_DESIGN.md**](design/STANDALONE_PAGES_DESIGN.md) | 查独立页面（Seminars / Notes 合集 / 专题页）的 Vite MPA 架构、暗色石室 TUI 皮肤与本地 KaTeX 公式方案 |
 | **项目概览** | [**README.md**](../README.md) | 仓库对外总览与快速上手说明 |

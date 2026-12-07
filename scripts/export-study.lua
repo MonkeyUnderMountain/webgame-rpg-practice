@@ -157,7 +157,7 @@ local room = {
     },
     {
       id = "greatsword",
-      label = "Gothic Greatsword",
+      label = "Mea Culpa",
       zIndex = 2,
       interactive = false,
       defaultState = "default",
