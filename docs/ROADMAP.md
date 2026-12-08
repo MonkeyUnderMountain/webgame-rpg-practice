@@ -56,7 +56,7 @@
 - [ ] **挂灯点亮与熄灭**：点击壁灯一键同步切换火苗、砖面暖光与边缘反光，并联动暗室限定彩蛋台词（详见 [design/INTERACTIONS_AND_EASTER_EGGS.md](design/INTERACTIONS_AND_EASTER_EGGS.md)）
 - [ ] **彩蛋物件交互**：按 A（底部调查台词栏）+ B（微动效/开关）+ C（跨物件联动，如法杖↔水晶共鸣、孽刃↔黑板图）逐步接入全屋彩蛋物件（详见 [design/INTERACTIONS_AND_EASTER_EGGS.md](design/INTERACTIONS_AND_EASTER_EGGS.md)）
 - [ ] **界面音效（可选）**：为翻开弹窗、点击便签等操作补充极轻的环境/界面音效，并跟随静音状态
-- [ ] **显示器屏幕动态**：在显示器上循环播放一段 acg/数学相关的像素动画或 GIF，或在屏幕上显示随机数学公式/图形
+- [x] **显示器屏幕动态**：新增脱离 Aseprite 的 `58×33` 多频道显示器（[`src/monitorScreens.ts`](../src/monitorScreens.ts) + [`src/monitorView.ts`](../src/monitorView.ts)），接入 `src/study.ts` 统一热点掩膜，内置 **LaTeX 终端 / 空洞骑士雨夜长椅 / 超级马里奥 1-1 / 渎神圣坛与忏悔者 / EVA-01 & MAGI 警戒屏** 5 个 1× 原生像素动画频道，支持点击切台、CRT 切换闪光、悬停频道标签、`localStorage` 记忆与后台标签自动省电，同时预留 `type: 'image'` 槽位，随时将任意 16:9 像素 GIF/WebP/PNG 丢入 `public/art/study/screen/` 加一行配置即可轮播
 
 ---
 

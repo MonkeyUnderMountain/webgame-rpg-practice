@@ -197,6 +197,9 @@
   - 讨论班页面示例在 [`Seminars/Fall26/dynamics-on-projective-spaces.html`](../../Seminars/Fall26/dynamics-on-projective-spaces.html)：每周报告用 `<article class="talk-card" data-date="YYYY-MM-DD">` 书写，摘要放进 `<details class="talk-abstract">`，有讲义 PDF 时添加 `<div class="talk-actions"><a class="pixel-btn" href="...">Notes PDF</a></div>`；URL 附加 `?today=2026-11-05` 可模拟任意日期检查 `NEXT TALK` 与过往讲次折叠；
   - 需要数学公式的独立页在 `<body>` 上标 `data-math="true"` 即可自动启用本地 KaTeX（`$...$` 行内、`$$...$$` 块级）；
   - 新增任意独立 `.html` 页面后，[`vite.config.mjs`](../../vite.config.mjs) 会自动扫描纳入构建，无需修改配置文件（详见 [STANDALONE_PAGES_DESIGN.md](../design/STANDALONE_PAGES_DESIGN.md)）。
+- **显示器屏幕内容 / 外挂 ACG 动图**：显示器玻璃内框（`58×33` 逻辑像素，近 16:9）已彻底脱离 Aseprite，由 [`src/monitorScreens.ts`](../../src/monitorScreens.ts) 与 [`src/monitorView.ts`](../../src/monitorView.ts) 驱动（内置 LaTeX 终端、空洞骑士、超级马里奥 1-1、渎神、EVA 共 5 个像素频道，点击显示器即可切台并自动记忆）。以后想加入自己收藏的像素 `.gif` / `.webp` / `.png`：
+  1. 把图片放入 `public/art/study/screen/`（如 `public/art/study/screen/frieren.gif`，建议 16:9 横向暗底、体积控制在 `100–300 KB` 内）；
+  2. 打开 [`src/monitorScreens.ts`](../../src/monitorScreens.ts)，在 `MONITOR_SCREENS` 数组中追加 `{ id: 'frieren', label: 'Frieren', type: 'image', src: 'screen/frieren.gif' }` 保存即可，无需打开 Aseprite 或重跑 `art:export`。
 - **门外风景**：将 16:9 风景图放入 [`public/art/study/outside/`](../../public/art/study/outside/)（源稿归档于 `artwork/study/outside/`），然后编辑 [`src/outsideScenes.ts`](../../src/outsideScenes.ts) 中的 `OUTSIDE_SCENES`（可修改 `image`、`caption` 与竖屏裁切锚点 `focalPoint`；追加第 2 条以上场景时，门外右下角会自动出现切换按钮，无需改 HTML）。
 - **背景音乐**：替换 [`public/audio/study/medieval-abbey.mp3`](../../public/audio/study/medieval-abbey.mp3) 时同步更新 `<audio>` 源文件、页脚署名和 [`CREDITS.md`](../../CREDITS.md)。
 

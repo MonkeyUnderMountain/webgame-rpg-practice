@@ -83,6 +83,18 @@ type ExtensionLayers = {
   right: HTMLDivElement;
 };
 
+export type ExtraHotspotSpec = {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  priority?: number;
+  labelBelow?: boolean;
+  onClick: (updateLabel: (nextLabel: string) => void) => void;
+};
+
 type HotspotItem = {
   id: HotspotId;
   label: string;
@@ -90,13 +102,15 @@ type HotspotItem = {
   priority: number;
   labelBelow?: boolean;
   outline: 'all' | 'largest';
-  kind: 'section' | 'door' | 'prop';
+  kind: 'section' | 'door' | 'prop' | 'extra';
   xPercent: number;
   yPercent: number;
   widthPercent: number;
   heightPercent: number;
   fallbackPath: string;
   prop?: PropSpec;
+  rect?: { x: number; y: number; width: number; height: number };
+  onClick?: (updateLabel: (nextLabel: string) => void) => void;
 };
 
 function toRectPath(x: number, y: number, width: number, height: number): string {
@@ -143,6 +157,7 @@ export function mountStudy(
   scene: HTMLElement,
   art: HTMLElement,
   sceneData: SceneManifest = defaultSceneData as SceneManifest,
+  extraHotspots: ExtraHotspotSpec[] = [],
 ) {
   const studyBase = { width: sceneData.baseWidth, height: sceneData.baseHeight };
   const studyExport = { width: sceneData.exportWidth, height: sceneData.exportHeight };
@@ -188,7 +203,25 @@ export function mountStudy(
     prop,
   }));
 
-  const allHotspots: HotspotItem[] = [...sectionHotspots, ...propHotspots];
+  const maxPropKey = maxSectionKey + propHotspots.length;
+  const extraHotspotItems: HotspotItem[] = extraHotspots.map((extra, index) => ({
+    id: extra.id,
+    label: extra.label,
+    key: maxPropKey + 1 + index,
+    priority: extra.priority ?? (14 + index),
+    labelBelow: extra.labelBelow,
+    outline: 'all',
+    kind: 'extra',
+    xPercent: (extra.x / studyBase.width) * 100,
+    yPercent: (extra.y / studyBase.height) * 100,
+    widthPercent: (extra.width / studyBase.width) * 100,
+    heightPercent: (extra.height / studyBase.height) * 100,
+    fallbackPath: toRectPath(extra.x, extra.y, extra.width, extra.height),
+    rect: { x: extra.x, y: extra.y, width: extra.width, height: extra.height },
+    onClick: extra.onClick,
+  }));
+
+  const allHotspots: HotspotItem[] = [...sectionHotspots, ...propHotspots, ...extraHotspotItems];
 
   const colors: Rgb[] = [[0, 0, 0]];
   for (const spec of DEFAULT_SECTION_SPECS) {
@@ -197,7 +230,7 @@ export function mountStudy(
   for (const sec of sceneSections) {
     colors[sec.key] = sec.color;
   }
-  propHotspots.forEach((spot, index) => {
+  [...propHotspots, ...extraHotspotItems].forEach((spot, index) => {
     colors[spot.key] = propDebugColors[index % propDebugColors.length];
   });
 
@@ -445,6 +478,15 @@ export function mountStudy(
         // 用键盘 Tab + Enter 操作时 hovered 为 undefined，会保留焦点方便连续按 Enter。
         if (hovered === spot.id) hotspot.blur();
       });
+    } else if (spot.onClick) {
+      const updateLabel = (text: string) => {
+        caption.textContent = text;
+        hotspot.setAttribute('aria-label', text);
+      };
+      hotspot.addEventListener('click', () => {
+        spot.onClick?.(updateLabel);
+        if (hovered === spot.id) hotspot.blur();
+      });
     }
 
     wrap.append(hotspot, caption);
@@ -518,7 +560,9 @@ export function mountStudy(
     if (cached) return cached;
     const spot = hotspotsById.get(id);
     if (!spot) return [];
-    const sourceMask = spot.kind === 'prop' ? isolatedPropMasks.get(id) : baseMask;
+    const sourceMask = (spot.kind === 'prop' || spot.kind === 'extra')
+      ? isolatedPropMasks.get(id)
+      : baseMask;
     if (!sourceMask) return [];
     const contours = traceLabel(sourceMask, spot.key);
     contourCache.set(id, contours);
@@ -582,6 +626,29 @@ export function mountStudy(
       } catch (err) {
         console.warn(`Could not extract Alpha mask for prop ${prop.id}:`, err);
       }
+    }
+
+    // 同步把纯前端注册的矩形热区（如显示器屏幕、后续彩蛋物件）印入同一套全局命中掩膜
+    for (const spot of extraHotspotItems) {
+      const rect = spot.rect;
+      if (!rect) continue;
+      const labels = new Uint8Array(studyBase.width * studyBase.height);
+      const minX = Math.max(0, rect.x);
+      const minY = Math.max(0, rect.y);
+      const maxX = Math.min(studyBase.width - 1, rect.x + rect.width - 1);
+      const maxY = Math.min(studyBase.height - 1, rect.y + rect.height - 1);
+      for (let y = minY; y <= maxY; y += 1) {
+        labels.fill(spot.key, y * studyBase.width + minX, y * studyBase.width + maxX + 1);
+      }
+      const bounds: Array<{ minX: number; minY: number; maxX: number; maxY: number } | undefined> =
+        Array.from({ length: spot.key + 1 }, () => undefined);
+      if (maxX >= minX && maxY >= minY) {
+        bounds[spot.key] = { minX, minY, maxX, maxY };
+      }
+      const rectMask: MaskData = { width: studyBase.width, height: studyBase.height, labels, bounds };
+      isolatedPropMasks.set(spot.id, rectMask);
+      stampMask(targetHitMask, rectMask, spot.key);
+      ensureContours(spot.id);
     }
   }
 

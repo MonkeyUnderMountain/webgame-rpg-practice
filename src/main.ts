@@ -8,6 +8,7 @@ import { mountMusic } from './music';
 import { mountReadingPanel } from './readingPanel';
 import { mountStudy, type SceneManifest } from './study';
 import studySceneData from './study-scene.json';
+import { createMonitorController } from './monitorView';
 import { mountOutsideView } from './outsideView';
 
 function element<T extends HTMLElement>(id: string): T {
@@ -18,7 +19,10 @@ function element<T extends HTMLElement>(id: string): T {
 
 const scene = element('study-scene');
 const art = element('study-art');
-mountStudy(scene, art, studySceneData as SceneManifest);
+const sceneManifest = studySceneData as SceneManifest;
+const monitor = createMonitorController(sceneManifest);
+mountStudy(scene, art, sceneManifest, monitor ? [monitor.hotspot] : []);
+monitor?.mountScreen(art);
 mountMusic(element<HTMLAudioElement>('study-music'), element<HTMLButtonElement>('music-toggle'));
 mountReadingPanel(element<HTMLDialogElement>('section-dialog'));
 mountOutsideView(element<HTMLDialogElement>('door-dialog'));

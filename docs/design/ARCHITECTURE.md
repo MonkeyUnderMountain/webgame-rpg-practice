@@ -32,7 +32,8 @@ artwork/study/room/study-master.aseprite (640×360, 4 帧循环时间轴，纯�
 
 1. [`index.html`](../../index.html) 定义书房画布（`#study-view` / `#study-scene` / `#study-art`）、顶部导航、右下角页脚、阅读弹窗（`#section-dialog`）与全屏门外风景舞台（`#door-dialog`）。
 2. [`src/main.ts`](../../src/main.ts) 加载本地打包的像素字体（`Pixelify Sans` 500/600/700 负责标题与导航，`VT323` 负责正文与小号文字），并依次挂载：
-   - `mountStudy()`：底图、四周延展带、模块化零件、SVG 描边和热点；
+   - `mountStudy()`：底图、四周延展带、模块化零件、SVG 描边和热点（并支持通过 `ExtraHotspotSpec` 接入纯前端矩形热区）；
+   - `createMonitorController()`（[`src/monitorView.ts`](../../src/monitorView.ts) + [`src/monitorScreens.ts`](../../src/monitorScreens.ts)）：将显示器屏幕框注册进 `mountStudy()` 统一命中掩膜，自动跟踪 `computer` 坐标覆盖 `58×33` 玻璃内框，渲染 5 个原生像素动画频道（LaTeX 终端 / 空洞骑士 / 超级马里奥 1-1 / 渎神 / EVA-01 & MAGI）及外部 GIF/PNG 槽位，点击切换频道并持久化；
    - `mountMusic()`：背景音乐开关；
    - `mountReadingPanel()`：五个学术栏目和公告板便签；
    - `mountOutsideView()`（[`src/outsideView.ts`](../../src/outsideView.ts) + [`src/outsideScenes.ts`](../../src/outsideScenes.ts)）：全屏门外像素风景舞台与多风景预留切换器。

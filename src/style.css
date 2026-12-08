@@ -260,6 +260,41 @@ footer small a { text-decoration: underline; text-underline-offset: 0.18em; }
   to   { opacity: 1; clip-path: inset(0 0 0 0); }
 }
 
+/* 独立显示器多频道视口（58×33 逻辑像素，自动覆盖电脑玻璃内框，脱离 Aseprite） */
+.study-monitor-screen {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+  background: #0a121b;
+}
+.monitor-canvas,
+.monitor-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+/* 模拟原画屏幕斜向玻璃反光与极轻扫描线，让外部 GIF 与手绘频道自然融入石室 */
+.monitor-glass {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(128deg, rgb(180 225 245 / 11%) 0 30%, transparent 30% 100%),
+    repeating-linear-gradient(to bottom, transparent 0 2px, rgb(4 8 14 / 12%) 2px 3px);
+}
+.study-monitor-screen.is-switching {
+  animation: monitor-switch 150ms steps(3) both;
+}
+@keyframes monitor-switch {
+  0%   { filter: brightness(2.1) contrast(1.4); }
+  45%  { filter: brightness(0.45) contrast(1.8); }
+  100% { filter: none; }
+}
+
 /* SVG 轮廓层：与 Aseprite 共享 640×360 坐标，青蓝月光描边 */
 .study-outline-map {
   position: absolute;

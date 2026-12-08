@@ -86,6 +86,8 @@ Edit the HTML, then refresh the page and check the matching object, the top navi
 
 The fullscreen view beyond the door is data-driven via [`src/outsideScenes.ts`](src/outsideScenes.ts) and [`src/outsideView.ts`](src/outsideView.ts) (currently displaying [`public/art/study/outside/sky-islands.jpg`](public/art/study/outside/sky-islands.jpg)). Adding more entries to `OUTSIDE_SCENES` automatically enables a corner scene switcher.
 
+The desk monitor runs a decoupled `58×33` multi-channel pixel screen via [`src/monitorScreens.ts`](src/monitorScreens.ts) and [`src/monitorView.ts`](src/monitorView.ts) (built-in **LaTeX Terminal**, **Hollow Knight**, **Super Mario 1-1**, **Blasphemous**, and **EVA-01 · NERV** loops; click the monitor to switch channels, or drop any `.gif` / `.webp` / `.png` into `public/art/study/screen/` and add one entry).
+
 Standalone long-form pages (such as [`Seminars/Fall26/dynamics-on-projective-spaces.html`](Seminars/Fall26/dynamics-on-projective-spaces.html)) are built natively as a Vite multi-page app via [`vite.config.mjs`](vite.config.mjs), sharing the dark stone TUI theme (`src/styles/page.css`, `VT323` + `EB Garamond`) and opt-in local KaTeX math (`src/pages/math.ts`) without adding any bundle weight to the main study homepage.
 
 ## Build for production
