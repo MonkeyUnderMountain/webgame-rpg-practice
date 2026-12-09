@@ -3,6 +3,7 @@
 // - 点击热区直接接入 src/study.ts 统一的全局命中掩膜（含青蓝轮廓、悬浮标签、触屏、键盘与 ?debug=hotspots）；
 // - 支持原生 58×33 Canvas 像素动画与 public/art/study/screen/ 下的任意 GIF/WebP/PNG，并在隐藏标签页/减少动态模式下自动省电。
 import { MONITOR_SCREENS, MONITOR_SCREEN_BOX } from './monitorScreens';
+import { playSfx } from './sfx';
 import type { ExtraHotspotSpec, SceneManifest } from './study';
 
 const STORAGE_KEY = 'study.monitorScreen';
@@ -61,6 +62,7 @@ export function createMonitorController(sceneData: SceneManifest): MonitorContro
       currentIndex = (currentIndex + 1) % MONITOR_SCREENS.length;
       saveScreenId(MONITOR_SCREENS[currentIndex].id);
       updateLabel(formatLabel());
+      playSfx('monitor-click');
       switchHandler?.();
     },
   };

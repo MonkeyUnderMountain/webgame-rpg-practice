@@ -3,6 +3,7 @@ import notes from '../content/home/notes.html?raw';
 import news from '../content/home/news.html?raw';
 import research from '../content/home/research.html?raw';
 import quests from '../content/home/quests.html?raw';
+import { playSfx } from './sfx';
 
 
 
@@ -57,6 +58,7 @@ export function mountReadingPanel(dialog: HTMLDialogElement) {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       if (sectionFromHash() !== id) history.pushState(null, '', `#${id}`);
+      playSfx('page-open');
       showSection(id);
     });
   }
@@ -70,6 +72,7 @@ export function mountReadingPanel(dialog: HTMLDialogElement) {
       text.className = 'notice-text';
       text.textContent = paper.dataset.noticeText ?? '';
       body.replaceChildren(title, text);
+      playSfx('page-open');
       if (!dialog.open) dialog.showModal();
       body.scrollTop = 0;
       markCurrentSection();
@@ -91,6 +94,7 @@ export function mountReadingPanel(dialog: HTMLDialogElement) {
   });
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
+    playSfx('page-close');
     if (sectionFromHash()) history.replaceState(null, '', `${location.pathname}${location.search}`);
     markCurrentSection();
     // 浏览器会把焦点还给场景热点；鼠标用户不需要让悬停标签一直停留。

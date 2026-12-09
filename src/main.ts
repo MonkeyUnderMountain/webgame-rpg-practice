@@ -9,6 +9,7 @@ import { mountReadingPanel } from './readingPanel';
 import { mountStudy, type SceneManifest } from './study';
 import studySceneData from './study-scene.json';
 import { createMonitorController } from './monitorView';
+import { createRoomInteractions } from './roomInteractions';
 import { mountOutsideView } from './outsideView';
 
 function element<T extends HTMLElement>(id: string): T {
@@ -21,8 +22,15 @@ const scene = element('study-scene');
 const art = element('study-art');
 const sceneManifest = studySceneData as SceneManifest;
 const monitor = createMonitorController(sceneManifest);
-mountStudy(scene, art, sceneManifest, monitor ? [monitor.hotspot] : []);
+const roomInteractions = createRoomInteractions(sceneManifest);
+const extraHotspots = [
+  ...(monitor ? [monitor.hotspot] : []),
+  ...roomInteractions.hotspots,
+];
+
+mountStudy(scene, art, sceneManifest, extraHotspots);
 monitor?.mountScreen(art);
+roomInteractions.mount(art, element('study-inspect-bar'));
 mountMusic(element<HTMLAudioElement>('study-music'), element<HTMLButtonElement>('music-toggle'));
 mountReadingPanel(element<HTMLDialogElement>('section-dialog'));
 mountOutsideView(element<HTMLDialogElement>('door-dialog'));

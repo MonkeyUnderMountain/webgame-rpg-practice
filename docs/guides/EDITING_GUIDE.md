@@ -201,6 +201,9 @@
   1. 把图片放入 `public/art/study/screen/`（如 `public/art/study/screen/frieren.gif`，建议 16:9 横向暗底、体积控制在 `100–300 KB` 内）；
   2. 打开 [`src/monitorScreens.ts`](../../src/monitorScreens.ts)，在 `MONITOR_SCREENS` 数组中追加 `{ id: 'frieren', label: 'Frieren', type: 'image', src: 'screen/frieren.gif' }` 保存即可，无需打开 Aseprite 或重跑 `art:export`。
 - **门外风景**：将 16:9 风景图放入 [`public/art/study/outside/`](../../public/art/study/outside/)（源稿归档于 `artwork/study/outside/`），然后编辑 [`src/outsideScenes.ts`](../../src/outsideScenes.ts) 中的 `OUTSIDE_SCENES`（可修改 `image`、`caption` 与竖屏裁切锚点 `focalPoint`；追加第 2 条以上场景时，门外右下角会自动出现切换按钮，无需改 HTML）。
+- **彩蛋台词、水晶配色与界面音效**：全部在纯前端维护，无需打开 Aseprite：
+  - 编辑 [`src/roomInteractions.ts`](../../src/roomInteractions.ts) 可直接修改孽刃/古书/壁灯台词、调整 `CRYSTAL_TINTS` 三色滤镜参数或追加新的彩蛋物件；
+  - 编辑 [`src/sfx.ts`](../../src/sfx.ts) 可微调各项 Web Audio 合成音效的音高、时长与音量。
 - **背景音乐**：替换 [`public/audio/study/medieval-abbey.mp3`](../../public/audio/study/medieval-abbey.mp3) 时同步更新 `<audio>` 源文件、页脚署名和 [`CREDITS.md`](../../CREDITS.md)。
 
 ---

@@ -3,6 +3,7 @@ import {
   contoursToPath, decodeMask, lookupMask, maskFromAlpha, stampMask, traceLabel,
   type Contour, type MaskData, type Rgb,
 } from './hotspotMask';
+import { playSfx } from './sfx';
 
 type HotspotId = string;
 
@@ -92,6 +93,9 @@ export type ExtraHotspotSpec = {
   height: number;
   priority?: number;
   labelBelow?: boolean;
+  /** 若指定已有 prop.id，则直接从该零件 PNG 的 Alpha 通道提取像素级精准热区与描边 */
+  maskPropId?: string;
+  outline?: 'all' | 'largest';
   onClick: (updateLabel: (nextLabel: string) => void) => void;
 };
 
@@ -110,6 +114,7 @@ type HotspotItem = {
   fallbackPath: string;
   prop?: PropSpec;
   rect?: { x: number; y: number; width: number; height: number };
+  maskPropId?: string;
   onClick?: (updateLabel: (nextLabel: string) => void) => void;
 };
 
@@ -204,13 +209,14 @@ export function mountStudy(
   }));
 
   const maxPropKey = maxSectionKey + propHotspots.length;
-  const extraHotspotItems: HotspotItem[] = extraHotspots.map((extra, index) => ({
+  const sortedExtras = [...extraHotspots].sort((a, b) => (a.priority ?? 14) - (b.priority ?? 14));
+  const extraHotspotItems: HotspotItem[] = sortedExtras.map((extra, index) => ({
     id: extra.id,
     label: extra.label,
     key: maxPropKey + 1 + index,
     priority: extra.priority ?? (14 + index),
     labelBelow: extra.labelBelow,
-    outline: 'all',
+    outline: extra.outline ?? 'all',
     kind: 'extra',
     xPercent: (extra.x / studyBase.width) * 100,
     yPercent: (extra.y / studyBase.height) * 100,
@@ -218,6 +224,7 @@ export function mountStudy(
     heightPercent: (extra.height / studyBase.height) * 100,
     fallbackPath: toRectPath(extra.x, extra.y, extra.width, extra.height),
     rect: { x: extra.x, y: extra.y, width: extra.width, height: extra.height },
+    maskPropId: extra.maskPropId,
     onClick: extra.onClick,
   }));
 
@@ -474,6 +481,7 @@ export function mountStudy(
       hotspot.addEventListener('click', () => {
         cyclePropState(targetId);
         updateCycleLabel();
+        playSfx('chalk-wipe');
         // 鼠标点击后清除焦点，防止移开鼠标后悬停标签还一直粘在屏幕上；
         // 用键盘 Tab + Enter 操作时 hovered 为 undefined，会保留焦点方便连续按 Enter。
         if (hovered === spot.id) hotspot.blur();
@@ -588,11 +596,9 @@ export function mountStudy(
     const ctx = offscreen.getContext('2d', { willReadFrequently: true });
     if (!ctx) return;
 
-    for (const spot of propHotspots) {
-      const { prop } = spot;
-      if (!prop) continue;
+    const stampAlphaFromProp = async (spot: HotspotItem, prop: PropSpec) => {
       const defaultSpec = prop.states.find((s) => s.id === prop.defaultState) ?? prop.states[0];
-      if (!defaultSpec) continue;
+      if (!defaultSpec) return;
       try {
         const mounted = mountedProps.get(prop.id);
         const existingImg = mounted?.stateImages.get(defaultSpec.id);
@@ -620,16 +626,28 @@ export function mountStudy(
           spot.key,
           16,
         );
-        isolatedPropMasks.set(prop.id, propMask);
+        isolatedPropMasks.set(spot.id, propMask);
         stampMask(targetHitMask, propMask, spot.key);
-        ensureContours(prop.id);
+        ensureContours(spot.id);
       } catch (err) {
         console.warn(`Could not extract Alpha mask for prop ${prop.id}:`, err);
       }
+    };
+
+    for (const spot of propHotspots) {
+      if (spot.prop) await stampAlphaFromProp(spot, spot.prop);
     }
 
-    // 同步把纯前端注册的矩形热区（如显示器屏幕、后续彩蛋物件）印入同一套全局命中掩膜
+    // 同步把纯前端注册的零件/矩形热区（显示器、孽刃、法杖、壁灯、水晶等）印入同一套全局命中掩膜
+    const propsById = new Map(sceneProps.map((p) => [p.id, p]));
     for (const spot of extraHotspotItems) {
+      if (spot.maskPropId) {
+        const prop = propsById.get(spot.maskPropId);
+        if (prop) {
+          await stampAlphaFromProp(spot, prop);
+          continue;
+        }
+      }
       const rect = spot.rect;
       if (!rect) continue;
       const labels = new Uint8Array(studyBase.width * studyBase.height);

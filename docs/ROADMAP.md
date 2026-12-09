@@ -53,9 +53,10 @@
 - [x] **替换门外占位图（升级全屏门外视图）**：已定稿贴合书房风格的 2D 横版 RPG 漂浮绿地与哥特浮空城（`public/art/study/outside/sky-islands.jpg`）并移除旧占位 `outside.svg`；新增数据驱动配置 `src/outsideScenes.ts` 与全屏舞台控制器 `src/outsideView.ts`，将 `#door-dialog` 升级为带淡入转场、冷青蓝返回按钮、底部短注与多风景自动切换预留槽的全屏视图（窗内浮空城精修留至下一项「窗外飘云」一并处理），详见子设计文档 [design/OUTSIDE_SCENE_DESIGN.md](design/OUTSIDE_SCENE_DESIGN.md)
 - [ ] **窗外轻度动态氛围**：在窗景中加入缓慢飘动的云层等细微循环动效
 - [x] **黑板下的孽刃（Mea Culpa）**　B2 已实装。银灰剑柄保留扭曲者缚于树干的姿态，两根荆棘嵌入上下错开的砖缝。当前为单帧静态装饰。[定稿与试稿归档](design/INTERACTIONS_AND_EASTER_EGGS.md)
-- [ ] **挂灯点亮与熄灭**：点击壁灯一键同步切换火苗、砖面暖光与边缘反光，并联动暗室限定彩蛋台词（详见 [design/INTERACTIONS_AND_EASTER_EGGS.md](design/INTERACTIONS_AND_EASTER_EGGS.md)）
-- [ ] **彩蛋物件交互**：按 A（底部调查台词栏）+ B（微动效/开关）+ C（跨物件联动，如法杖↔水晶共鸣、孽刃↔黑板图）逐步接入全屋彩蛋物件（详见 [design/INTERACTIONS_AND_EASTER_EGGS.md](design/INTERACTIONS_AND_EASTER_EGGS.md)）
-- [ ] **界面音效（可选）**：为翻开弹窗、点击便签等操作补充极轻的环境/界面音效，并跟随静音状态
+- [x] **挂灯点亮与熄灭**：通过 [`src/roomInteractions.ts`](../src/roomInteractions.ts) 接入 `wall-lamp` 精准 Alpha 热区，点击一键切换熄灭版熏黑玻璃灯壳（`wall-lamp-off.png`）并同步显隐火苗（`wall-lamp-flame`）、砖面/地面暖光（`wall-lamp-glow`）与边缘反光（`lamp-rim`），写入 `localStorage` 并联动孽刃/古书暗室限定台词
+- [ ] **微调壁灯上方光晕过渡**：实测开关壁灯时，灯上方区域的光晕（`prop_wall_lamp_glow` 上沿与 `prop_lamp_rim` 上部）过渡不够自然，后续在 Aseprite 中柔和收边并校准衰减范围
+- [x] **彩蛋物件交互**：在 [`src/roomInteractions.ts`](../src/roomInteractions.ts) 与 [`src/study.ts`](../src/study.ts)（`ExtraHotspotSpec.maskPropId` 零 Aseprite 像素级轮廓提取）落地完整 A+B+C 彩蛋：左下角 RPG 调查台词栏（`#study-inspect-bar`）、孽刃冷银闪光与短评、辉石法杖脉冲 + 130ms 延迟跨屋共振书柜悬浮水晶、悬浮水晶青蓝/淡紫/暖金三色循环记忆、墨水瓶羽毛笔轻颤、翻开古书几何批注短评（详见 [design/INTERACTIONS_AND_EASTER_EGGS.md](design/INTERACTIONS_AND_EASTER_EGGS.md)）
+- [x] **界面音效**：新增零外部资源的 Web Audio 轻量合成音效模块 [`src/sfx.ts`](../src/sfx.ts)（翻弹窗羊皮纸声、开门沉响、擦黑板粉笔声、显示器切台咔哒、壁灯开关、孽刃冷银泛音、法杖↔水晶双音共振风铃、羽毛笔轻敲），与背景音乐共用同一枚页脚开关 [`src/music.ts`](../src/music.ts)（并已移除切标签页时的自动关闭逻辑）
 - [x] **显示器屏幕动态**：新增脱离 Aseprite 的 `58×33` 多频道显示器（[`src/monitorScreens.ts`](../src/monitorScreens.ts) + [`src/monitorView.ts`](../src/monitorView.ts)），接入 `src/study.ts` 统一热点掩膜，内置 **LaTeX 终端 / 空洞骑士雨夜长椅 / 超级马里奥 1-1 / 渎神圣坛与忏悔者 / EVA-01 & MAGI 警戒屏** 5 个 1× 原生像素动画频道，支持点击切台、CRT 切换闪光、悬停频道标签、`localStorage` 记忆与后台标签自动省电，同时预留 `type: 'image'` 槽位，随时将任意 16:9 像素 GIF/WebP/PNG 丢入 `public/art/study/screen/` 加一行配置即可轮播
 
 ---

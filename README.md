@@ -88,6 +88,8 @@ The fullscreen view beyond the door is data-driven via [`src/outsideScenes.ts`](
 
 The desk monitor runs a decoupled `58×33` multi-channel pixel screen via [`src/monitorScreens.ts`](src/monitorScreens.ts) and [`src/monitorView.ts`](src/monitorView.ts) (built-in **LaTeX Terminal**, **Hollow Knight**, **Super Mario 1-1**, **Blasphemous**, and **EVA-01 · NERV** loops; click the monitor to switch channels, or drop any `.gif` / `.webp` / `.png` into `public/art/study/screen/` and add one entry).
 
+Six subtle room easter eggs (wall lantern 3-layer light toggle, **Mea Culpa** blade glint & lines, glintstone staff-to-crystal cross-room resonance, 3-hue floating crystal, wiggling quill, and open-book margin notes) live in [`src/roomInteractions.ts`](src/roomInteractions.ts), paired with zero-asset Web Audio feedback sounds in [`src/sfx.ts`](src/sfx.ts) sharing the single footer `Music on / off` switch.
+
 Standalone long-form pages (such as [`Seminars/Fall26/dynamics-on-projective-spaces.html`](Seminars/Fall26/dynamics-on-projective-spaces.html)) are built natively as a Vite multi-page app via [`vite.config.mjs`](vite.config.mjs), sharing the dark stone TUI theme (`src/styles/page.css`, `VT323` + `EB Garamond`) and opt-in local KaTeX math (`src/pages/math.ts`) without adding any bundle weight to the main study homepage.
 
 ## Build for production

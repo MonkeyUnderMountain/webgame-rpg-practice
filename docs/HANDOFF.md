@@ -15,7 +15,7 @@
 | **Step 2.1 · 全局光影重构与浮空城堡** | **已完成** | 暗黑哥特环境压暗与 Contact AO、静态铁壳+独立 4 帧火苗壁灯、透视暖金窗光、窗外浮空城堡、四周延展带向外压暗渐变 |
 | **Step 2.2 · 门窗石雕、家具精修与管线升级** | **已完成** | 门/窗框 3D 凿石对齐墙体（保留大量手修石缝）、基于窗洞真实距离场的定向受光、书柜顶冠与卷轴、深胡桃木家具与现代电脑/转椅 Z-buffer 融合、**纯材质/氛围/定向光三层分离**、Aseprite 优先双向无损管线（`art:sync` / `art:repave` / 实时 Alpha 热点） |
 | **Step 2.3 · 奇幻与生活道具落地** | **已完成** | 黑板下横置挂剑、纸箱旁笔直落地铁座辉石星象法杖、书柜第 3 层暗格 4 帧悬浮青蓝八面体水晶（黄铜四面体移至书顶、移除小蓝药水）、书本旁墨水瓶羽毛笔、避开转椅滑轮的一点透视暗酒红旧地毯、壁灯地面纯径向暖光去砖缝 |
-| **Step 2.4 · 场景微交互与动态氛围** | **进行中** | 黑板擦可在爆破图（`d1`）和 Poncelet 闭链图（`d2`）之间切换；门外已接入全屏 2D 漂浮绿地风景（`src/outsideScenes.ts` / `src/outsideView.ts`）；黑板下已换上由荆棘嵌入墙缝的孽刃 Mea Culpa（B2）；显示器已升级为可点击切台的 `58×33` 多频道像素屏（`src/monitorScreens.ts` / `src/monitorView.ts`，内置 LaTeX 终端、空洞骑士、马里奥 1-1、渎神、EVA 5 频道并支持外挂 GIF）。待做窗外飘云与窗内浮空城细化、壁灯开关、彩蛋交互和界面音效。 |
+| **Step 2.4 · 场景微交互与动态氛围** | **进行中（收尾微调中）** | 黑板擦切图（`d1`/`d2`）、全屏门外漂浮绿地（`src/outsideView.ts`）、孽刃 Mea Culpa（B2）、`58×33` 多频道显示器（5 频道 + 外挂 GIF）、壁灯三层光影开关与熄灭灯壳（`wall-lamp-off.png`）、全屋 6 件 A+B+C 彩蛋与左下调查台词栏（`src/roomInteractions.ts`）、零素材 Web Audio 合成音效（`src/sfx.ts`，与背景音乐共用开关且不切屏自动停）均已完成；待做「窗外飘云与窗内浮空城细化」及「微调壁灯上方光晕自然过渡」。 |
 | **阶段三 · v1.0 上线发布收尾** | **推进中（独立页 Phase 1+2 已完成）** | 已完成：独立页 Vite MPA 底座（`vite.config.mjs`）、暗色 TUI 皮肤（`VT323`+`EB Garamond`+本地 KaTeX）与首站 `Seminars/Fall26/dynamics-on-projective-spaces.html` 双向闭环；待做：Notes/专题独立页、替换 `favicon.svg` / 占位音乐并压缩体积、分离便签美术与内容、审校 `content/home/` 与大小写、清理未用字体包 |
 
 - 当前最终视觉基线可随时查看：[public/art/study/preview.png](../public/art/study/preview.png)（`1920×1080` 完整合成预览图）。
@@ -101,13 +101,12 @@ npm.cmd run art:init     # 从 room-base.png + props/ + layout.json 重建 study
 
 1. ~~**黑板多幅数学图点击切换**~~（**已完成**：已打通 `chalkboard-diagram` 多状态联合包围盒导出、`chalkboard-eraser` 独立交互热区、`cycle-prop` 切换 + CSS 擦除重绘动效 + `localStorage` 记忆；后续扩充 `d3`/`d4` 的步骤已沉淀到 [guides/EDITING_GUIDE.md](guides/EDITING_GUIDE.md)）
 2. ~~**替换门外占位图 & 全屏门外风景视图**~~（**已完成**：定稿 `public/art/study/outside/sky-islands.jpg` 并移除 `outside.svg`，新增 `src/outsideScenes.ts` / `src/outsideView.ts` 与全屏 `.outside-stage` UI，详情见 [design/OUTSIDE_SCENE_DESIGN.md](design/OUTSIDE_SCENE_DESIGN.md)）
-3. **窗外轻度动态氛围（推荐下一项）**
-   - 在 `10_beyond` 内拆出独立云层（用 `window-frame` `zIndex = 1` 作天然石窗框遮罩，在 `window-view` `zIndex = 0` 之上用极慢 CSS 位移渲染 1× 像素云层），并顺手细化窗内浮空城堡呼应门外 `sky-islands.jpg`。
-4. **壁灯开关与彩蛋物件反馈**
-   - 孽刃当前是单帧静态物件（`greatsword`）。后续可复用 `src/study.ts` 的 Alpha 命中为孽刃、法杖、古书、黄铜四面体和悬浮水晶补充点击反馈，并接入壁灯开关。
+3. **窗外轻度动态氛围 & 壁灯上方光晕精修（Step 2.4 收尾两项）**
+   - 在 `10_beyond` 内拆出独立云层（用 `window-frame` `zIndex = 1` 作天然石窗框遮罩，在 `window-view` `zIndex = 0` 之上用极慢 CSS 位移渲染 1× 像素云层），并顺手细化窗内浮空城堡呼应门外 `sky-islands.jpg`；
+   - 精修壁灯上方光晕（`prop_wall_lamp_glow` 上沿与 `prop_lamp_rim` 上部），让开灯/关灯对比下的砖面暖光衰减更自然。
+4. ~~**壁灯开关与彩蛋物件反馈**~~（**已完成**：新增 [`src/roomInteractions.ts`](../src/roomInteractions.ts) 与 `#study-inspect-bar`，利用 `ExtraHotspotSpec.maskPropId` 零 Aseprite 提取精准轮廓，落地壁灯三层光影开关、孽刃冷银闪光+台词、法杖↔水晶跨屋共振、水晶三色循环、羽毛笔轻颤与古书批注短评）
 5. ~~**显示器屏幕动态**~~（**已完成**：新增 [`src/monitorScreens.ts`](../src/monitorScreens.ts) + [`src/monitorView.ts`](../src/monitorView.ts)，以纯前端 `58×33` Canvas 覆盖电脑玻璃内框并经 `ExtraHotspotSpec` 接入 `src/study.ts` 统一命中掩膜，内置 LaTeX 终端 / 空洞骑士 / 超级马里奥 1-1 / 渎神 / EVA-01 & MAGI 五个像素频道并支持直接向 `public/art/study/screen/` 添加外部 GIF/PNG，零 Aseprite 维护）
-6. **极轻界面音效（可选）**
-   - 接入极轻 Web Audio 合成音跟随 [`src/music.ts`](../src/music.ts) 静音状态。
+6. ~~**极轻界面音效**~~（**已完成**：新增 [`src/sfx.ts`](../src/sfx.ts) Web Audio 合成音效，与 [`src/music.ts`](../src/music.ts) 共用页脚同一开关并移除切标签页自动关闭，涵盖弹窗、房门、黑板擦、显示器、壁灯与全部彩蛋物件）
 
 ### 阶段三（v1.0 上线前收尾，独立页底座已落地，其余等 2.4 定稿后统一做）
 - **独立页面（Phase 1+2 已完成，Phase 3 按需扩展）**：已完成 `vite.config.mjs` 多页自动扫描、暗色石室 TUI 皮肤（`VT323` + `EB Garamond` + 本地 KaTeX）及首站 [`Seminars/Fall26/dynamics-on-projective-spaces.html`](../Seminars/Fall26/dynamics-on-projective-spaces.html) 与首页闭环；后续按需扩充 Notes/Research 合集与模板/作品页，详见 [design/STANDALONE_PAGES_DESIGN.md](design/STANDALONE_PAGES_DESIGN.md)；

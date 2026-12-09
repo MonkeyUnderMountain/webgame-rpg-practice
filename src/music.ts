@@ -1,14 +1,17 @@
+import { setSfxEnabled } from './sfx';
+
 const TARGET_VOLUME = 0.2;
 
-// 浏览器不允许自动播放，音乐默认关闭，由页脚按钮在用户手势后启动。
+// 浏览器不允许自动播放，音乐与界面音效默认关闭，由页脚同一枚开关在用户手势后统一启停。
 export function mountMusic(audio: HTMLAudioElement, button: HTMLButtonElement) {
   const text = button.querySelector<HTMLElement>('#music-text');
   let fadeFrame: number | undefined;
   let fadeToken = 0;
 
   const setPlaying = (playing: boolean) => {
+    setSfxEnabled(playing);
     button.setAttribute('aria-pressed', String(playing));
-    button.setAttribute('aria-label', playing ? 'Pause background music' : 'Play background music');
+    button.setAttribute('aria-label', playing ? 'Pause music and sound effects' : 'Play music and sound effects');
     if (text) text.textContent = playing ? 'Music on' : 'Music off';
   };
 
@@ -57,13 +60,4 @@ export function mountMusic(audio: HTMLAudioElement, button: HTMLButtonElement) {
 
   audio.addEventListener('play', () => setPlaying(true));
   audio.addEventListener('pause', () => setPlaying(false));
-
-  // 切到后台标签页时立即暂停，避免浏览器节流后延迟到切回来才停。
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) return;
-    cancelFade();
-    audio.volume = 0;
-    audio.pause();
-    setPlaying(false);
-  });
 }

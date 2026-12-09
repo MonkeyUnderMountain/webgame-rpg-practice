@@ -37,10 +37,16 @@
         <p id="study-art-error" role="status" hidden>The illustration could not load. The links above are still open.</p>
       </div>
 
+      <!-- 底部 RPG 像素调查台词栏：点击彩蛋物件时浮现，由 src/roomInteractions.ts 控制 -->
+      <div id="study-inspect-bar" class="inspect-bar" role="status" aria-live="polite" hidden>
+        <span class="inspect-name" id="inspect-name"></span>
+        <span class="inspect-text" id="inspect-text"></span>
+      </div>
+
       <footer>
         <p>
           <span>© 2026 Tianle Yang</span>
-          <button type="button" id="music-toggle" aria-pressed="false" aria-label="Play background music">
+          <button type="button" id="music-toggle" aria-pressed="false" aria-label="Play music and sound effects">
             <span aria-hidden="true">♪</span> <span id="music-text">Music off</span>
           </button>
         </p>

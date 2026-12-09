@@ -1,4 +1,5 @@
 import { OUTSIDE_SCENES, type OutsideSceneSpec } from './outsideScenes';
+import { playSfx } from './sfx';
 
 export function mountOutsideView(
   dialog: HTMLDialogElement,
@@ -55,12 +56,16 @@ export function mountOutsideView(
 
   document.querySelectorAll<HTMLButtonElement>('[data-open-door]').forEach((button) => {
     button.addEventListener('click', () => {
-      if (!dialog.open) dialog.showModal();
+      if (!dialog.open) {
+        playSfx('door-open');
+        dialog.showModal();
+      }
     });
   });
 
   closeButton.addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
+    playSfx('door-close');
     // 鼠标关门后清理木门热点的聚焦态，避免 Look outside 标签粘在屏幕上
     window.setTimeout(() => {
       const active = document.activeElement;

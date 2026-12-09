@@ -198,7 +198,7 @@ footer small {
 }
 footer small a { text-decoration: underline; text-underline-offset: 0.18em; }
 
-/* 背景音乐像素按钮：实色深青铁底 + 青蓝高亮 */
+/* 背景音乐与界面音效统一像素按钮：实色深青铁底 + 青蓝高亮 */
 #music-toggle {
   padding: var(--px) calc(3 * var(--px));
   border: var(--px) solid #355068;
@@ -216,6 +216,47 @@ footer small a { text-decoration: underline; text-underline-offset: 0.18em; }
   color: var(--accent-bright);
 }
 #music-toggle:active { transform: translateY(var(--px)); }
+
+/* 底部 RPG 像素调查台词栏：位于左下空旷石地处，避让右下角页脚，点击或 Esc 可即时收起 */
+.inspect-bar {
+  position: absolute;
+  left: 40px;
+  bottom: 24px;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  max-width: min(500px, calc(100vw - 520px));
+  padding: calc(2 * var(--px)) calc(4 * var(--px));
+  border: var(--px) solid #4f7791;
+  background: rgb(14 21 32 / 94%);
+  color: var(--ink);
+  box-shadow: 0 calc(2 * var(--px)) 0 rgb(4 7 12 / 80%);
+  cursor: pointer;
+}
+.inspect-bar.is-visible {
+  animation: inspect-pop 160ms ease-out both;
+}
+@keyframes inspect-pop {
+  from { opacity: 0; transform: translateY(calc(2 * var(--px))); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.inspect-name {
+  color: var(--accent-bright);
+  font: 600 0.94rem/1.2 var(--font-pixel);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.inspect-name::after {
+  content: ' ·';
+  color: var(--muted);
+}
+.inspect-text {
+  font: 400 1.24rem/1.28 var(--font-body);
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
 
 
 /* ==========================================================================
@@ -258,6 +299,42 @@ footer small a { text-decoration: underline; text-underline-offset: 0.18em; }
 @keyframes chalk-redraw {
   from { opacity: 0; clip-path: inset(0 100% 0 0); }
   to   { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+
+/* 彩蛋物件微动效与悬浮水晶三色滤镜（通过 --crystal-tint 保持共鸣时色相不跳回） */
+.study-prop-crystal-float,
+.study-prop-crystal-glow {
+  filter: var(--crystal-tint, none);
+  transition: filter 220ms ease;
+}
+.study-prop.effect-glint {
+  animation: prop-glint 520ms ease-out;
+}
+@keyframes prop-glint {
+  0%   { filter: none; }
+  32%  { filter: brightness(1.58) contrast(1.12) drop-shadow(0 0 4px rgb(200 232 248 / 72%)); }
+  100% { filter: none; }
+}
+.study-prop.effect-resonance {
+  animation: prop-resonance 560ms ease-out;
+}
+@keyframes prop-resonance {
+  0%   { filter: var(--crystal-tint, none); transform: translateY(0); }
+  35%  {
+    filter: var(--crystal-tint, none) brightness(1.55) drop-shadow(0 0 6px rgb(152 224 245 / 85%));
+    transform: translateY(calc(-1 * var(--px)));
+  }
+  100% { filter: var(--crystal-tint, none); transform: translateY(0); }
+}
+.study-prop.effect-wiggle {
+  transform-origin: 50% 85%;
+  animation: prop-wiggle 380ms ease-in-out;
+}
+@keyframes prop-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(-6deg); }
+  60%      { transform: rotate(5deg); }
+  82%      { transform: rotate(-2deg); }
 }
 
 /* 独立显示器多频道视口（58×33 逻辑像素，自动覆盖电脑玻璃内框，脱离 Aseprite） */
@@ -684,13 +761,18 @@ footer small a { text-decoration: underline; text-underline-offset: 0.18em; }
    5. 响应式适配与无障碍动效控制
    ========================================================================== */
 
-/* 中等宽度桌面 / 横屏平板：收紧顶栏与底栏边距 */
+/* 中等宽度桌面 / 横屏平板：收紧顶栏与底栏边距，并将台词栏抬升避开页脚 */
 @media (max-width: 1000px) and (min-width: 761px) {
   header { padding: 24px 28px; gap: 20px; }
   header h1 { font-size: 2rem; }
   header p { max-width: 260px; }
   nav { gap: 18px; }
   footer { inset-inline: 28px; }
+  .inspect-bar {
+    left: 28px;
+    bottom: 92px;
+    max-width: calc(100vw - 56px);
+  }
 }
 
 /* 手机竖屏：改为上下文档流，完整展示 16:9 书房插画 */
@@ -702,6 +784,13 @@ footer small a { text-decoration: underline; text-underline-offset: 0.18em; }
   nav a { display: inline-flex; align-items: center; min-height: 40px; padding-block: 6px; font-size: 1rem; }
   #study-scene { position: relative; flex: none; width: 100%; aspect-ratio: var(--study-ratio); }
   #study-scene::after { display: none; }
+  .inspect-bar {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    max-width: none;
+    margin: 10px 20px 0;
+  }
   footer {
     position: relative;
     inset: auto;
